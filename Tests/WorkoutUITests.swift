@@ -314,6 +314,53 @@ final class WorkoutUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["Zeit ungewiss"].exists)
     }
 
+    // MARK: Health hint (DEBUG fake keeper via UI_TEST_HEALTH)
+
+    private let deniedHint = "Ohne Health-Freigabe läuft der Timer nur, solange die App geöffnet ist."
+
+    private func makeHealthApp(_ mode: String) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchEnvironment["UI_TEST_TOKEN"] = UUID().uuidString
+        app.launchEnvironment["UI_TEST_CLOCK"] = "1"
+        app.launchEnvironment["UI_TEST_HEALTH"] = mode
+        app.launch()
+        return app
+    }
+
+    private func dismissAlert(_ app: XCUIApplication, showing text: String, file: StaticString = #filePath, line: UInt = #line) {
+        let alert = app.alerts["Hinweis"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 5), "Alert for \(text)", file: file, line: line)
+        XCTAssertTrue(alert.staticTexts[text].waitForExistence(timeout: 2), "Text \(text)", file: file, line: line)
+        keepScreenshot(app, text)
+        alert.buttons["OK"].tap()
+    }
+
+    func testDeniedHealthHintAppearsOnceAndCanBeDismissed() {
+        let app = makeHealthApp("denied")
+        createWorkout(in: app)
+        app.buttons["start-Timerprobe"].tap()
+        dismissAlert(app, showing: deniedHint)
+        XCTAssertFalse(app.alerts["Hinweis"].waitForExistence(timeout: 2), "Hint does not come back")
+        XCTAssertTrue(app.staticTexts["timer-countdown"].exists, "Training starts anyway")
+        app.buttons["test-countdown-skip"].tap()
+        XCTAssertTrue(app.staticTexts["timer-phase"].waitForExistence(timeout: 5))
+        app.buttons["timer-stop"].tap()
+        XCTAssertTrue(app.buttons["start-Timerprobe"].waitForExistence(timeout: 5))
+        app.buttons["start-Timerprobe"].tap()
+        XCTAssertTrue(app.staticTexts["timer-countdown"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.alerts["Hinweis"].waitForExistence(timeout: 2), "Hint only once per app run")
+    }
+
+    func testHealthHintFollowsAnotherOpenMessage() {
+        let app = makeHealthApp("denied-after-message")
+        createWorkout(in: app)
+        app.buttons["start-Timerprobe"].tap()
+        dismissAlert(app, showing: "Testmeldung")
+        dismissAlert(app, showing: deniedHint)
+        XCTAssertFalse(app.alerts["Hinweis"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["timer-countdown"].exists)
+    }
+
     private func keepScreenshot(_ app: XCUIApplication, _ name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name; attachment.lifetime = .keepAlways

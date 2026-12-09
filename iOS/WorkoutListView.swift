@@ -9,6 +9,7 @@ struct WorkoutListView: View {
     /// Editor nie mit einem veralteten (leeren) Training erscheint.
     @State private var editorTarget: EditorTarget?
     @State private var error: String?
+    @State private var localErrorID = UUID()
     private let store: WorkoutStore
 
     private struct EditorTarget: Identifiable {
@@ -72,18 +73,23 @@ struct WorkoutListView: View {
                 coordinator.appActivityChanged(isActive: phase == .active)
                 coordinator.refresh()
             }
-            // The binding setter runs during a view update and only dismisses;
-            // the OK action clears exactly the shown message, so a hint queued
-            // behind it stays visible (no publishing from view updates).
-            .alert("Hinweis", isPresented: Binding(get: { error != nil || coordinator.errorMessage != nil }, set: { _ in })) {
-                let local = error
-                let shown = coordinator.errorMessage
+            // Each message is its own alert (own identity). The setter runs
+            // during a view update and only dismisses; OK clears exactly the
+            // presented message, so a hint queued behind it is shown next.
+            .alert("Hinweis", isPresented: Binding(get: { shownMessage != nil }, set: { _ in }),
+                   presenting: shownMessage) { message in
                 Button("OK", role: .cancel) {
-                    if local != nil { error = nil } else { coordinator.dismissMessage(shown) }
+                    if message.id == localErrorID { error = nil } else { coordinator.dismissMessage(message.text) }
                 }
-            } message: { Text(error ?? coordinator.errorMessage ?? "") }
+            } message: { message in Text(message.text) }
         }
         .tint(Theme.tint)
+    }
+
+    /// Local errors first, then the coordinator's message.
+    private var shownMessage: SessionCoordinator.Message? {
+        if let error { return SessionCoordinator.Message(id: localErrorID, text: error) }
+        return coordinator.message
     }
 
     private func card(for workout: Workout) -> some View {

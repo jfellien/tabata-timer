@@ -50,9 +50,20 @@ final class SessionCoordinator: ObservableObject {
     @Published private(set) var currentSession: Session?
     @Published private(set) var phaseState: PhaseState?
     @Published var errorMessage: String? {
-        // A pending background hint follows once the open message is dismissed.
-        didSet { if errorMessage == nil { showPendingHint() } }
+        didSet {
+            if errorMessage != nil, errorMessage != oldValue { messageID = UUID() }
+            // A pending background hint follows once the open message is
+            // dismissed, once its alert has gone: the dismissal (nil) is
+            // observed first, so the hint is presented as a new alert.
+            if errorMessage == nil, pendingHint != nil { deferMessage { [weak self] in self?.showPendingHint() } }
+        }
     }
+    static let followingMessageDelay: TimeInterval = 0.6
+    /// One identity per shown message, so each one is its own alert.
+    private var messageID = UUID()
+    struct Message: Identifiable, Equatable { let id: UUID; let text: String }
+    var message: Message? { errorMessage.map { Message(id: messageID, text: $0) } }
+    private let deferMessage: (@escaping @MainActor () -> Void) -> Void
     /// True while the Health permission is asked before the countdown begins.
     @Published private(set) var isPreparingStart = false
     /// Seconds left in the non-persisted start countdown (3, 2, 1); nil otherwise.
@@ -112,12 +123,18 @@ final class SessionCoordinator: ObservableObject {
          wallNow: @escaping () -> TimeInterval = { Date().timeIntervalSince1970 },
          screenAwake: ScreenAwakeControlling? = nil,
          workoutKeeper: WorkoutSessionKeeping? = nil, ticker: CoordinatorTicking? = nil,
-         preparationTimer: CoordinatorTicking? = nil) {
+         preparationTimer: CoordinatorTicking? = nil,
+         deferMessage: ((@escaping @MainActor () -> Void) -> Void)? = nil) {
         self.persistence = persistence
         self.screenAwake = screenAwake
         self.workoutKeeper = workoutKeeper
         self.ticker = ticker
         self.preparationTimer = preparationTimer
+        // After the dismissed alert's animation: an alert presented while the
+        // previous one is still disappearing is dropped by the system.
+        self.deferMessage = deferMessage ?? { action in
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.followingMessageDelay) { MainActor.assumeIsolated { action() } }
+        }
         self.watchLink = watchLink
         self.signalPlayer = signalPlayer
         self.wallNow = wallNow
@@ -168,7 +185,8 @@ final class SessionCoordinator: ObservableObject {
 
     func cancelCountdown() {
         if isPreparingStart {
-            isPreparingStart = false; preparingWorkout = nil; preparationToken += 1; preparationTimer?.cancel()
+            isPreparingStart = false; preparingWorkout = nil; answerAwaitingActive = nil
+            preparationToken += 1; preparationTimer?.cancel()
         }
         guard countdown != nil else { return }
         countdown = nil
@@ -379,7 +397,7 @@ final class SessionCoordinator: ObservableObject {
     }
 
     private func showPendingHint() {
-        guard let hint = pendingHint, !backgroundHintShown else { return }
+        guard errorMessage == nil, let hint = pendingHint, !backgroundHintShown else { return }
         pendingHint = nil
         backgroundHintShown = true
         errorMessage = hint
@@ -438,10 +456,18 @@ final class SessionCoordinator: ObservableObject {
 
     /// While the Health sheet is shown the app is inactive: the limit pauses,
     /// so the countdown never starts underneath the dialog.
+    /// The countdown also begins only while active, so its first beep is not
+    /// muted by a sheet that is still sliding away.
     func appActivityChanged(isActive: Bool) {
+        isAppActive = isActive
         guard isPreparingStart else { return }
-        if isActive { armPreparationTimer(Self.preparationGraceAfterForeground) } else { preparationTimer?.cancel() }
+        if !isActive { preparationTimer?.cancel(); return }
+        if let answer = answerAwaitingActive { completePreparation(answer) }
+        else { armPreparationTimer(Self.preparationGraceAfterForeground) }
     }
+    private var isAppActive = true
+    /// Answer received while inactive (outer optional: answered at all).
+    private var answerAwaitingActive: WorkoutUnavailableReason??
 
     /// Clears only the message the user actually dismissed; a hint that has
     /// replaced it in the meantime stays visible.
@@ -457,9 +483,17 @@ final class SessionCoordinator: ObservableObject {
 
     /// First of answer or time limit wins; any outcome starts the countdown.
     private func finishPreparation(_ token: Int, _ reason: WorkoutUnavailableReason?) {
-        guard token == preparationToken, isPreparingStart, let workout = preparingWorkout else { return }
+        guard token == preparationToken, isPreparingStart, answerAwaitingActive == nil else { return }
+        preparationTimer?.cancel()
+        guard isAppActive else { answerAwaitingActive = .some(reason); return }
+        completePreparation(reason)
+    }
+
+    private func completePreparation(_ reason: WorkoutUnavailableReason?) {
+        guard let workout = preparingWorkout else { return }
         preparationToken += 1
         preparationTimer?.cancel()
+        answerAwaitingActive = nil
         isPreparingStart = false
         preparingWorkout = nil
         runUnavailable = reason

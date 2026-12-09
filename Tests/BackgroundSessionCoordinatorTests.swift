@@ -12,20 +12,27 @@ final class BackgroundSessionCoordinatorTests: XCTestCase {
     private var keeper: FakeKeeper!
     private var ticker: FakeTicker!
     private var prepTimer: FakeTicker!
+    private var deferred: [@MainActor () -> Void] = []
 
     override func setUp() async throws {
         now = 0
         file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        player = TickPlayer(); link = TickLink(); keeper = FakeKeeper(); ticker = FakeTicker(); prepTimer = FakeTicker()
+        player = TickPlayer(); link = TickLink(); keeper = FakeKeeper(); ticker = FakeTicker(); prepTimer = FakeTicker(); deferred = []
     }
 
     private func make() -> SessionCoordinator {
         SessionCoordinator(persistence: SessionPersistence(url: file), now: { [unowned self] in now },
                            watchLink: link, signalPlayer: player, wallNow: { 100 },
-                           workoutKeeper: keeper, ticker: ticker, preparationTimer: prepTimer)
+                           workoutKeeper: keeper, ticker: ticker, preparationTimer: prepTimer,
+                           deferMessage: { [unowned self] in deferred.append($0) })
     }
     private func workout() throws -> Workout {
         try Workout(id: UUID(), name: "Bg", workSeconds: 2, restSeconds: 4, rounds: 2)
+    }
+    /// Runs what the coordinator deferred to the next run-loop turn.
+    private func flush() {
+        let actions = deferred; deferred = []
+        actions.forEach { $0() }
     }
     /// Fires the scheduled tick at its due time, as the system would.
     private func fire() throws {
@@ -267,6 +274,36 @@ final class BackgroundSessionCoordinatorTests: XCTestCase {
         XCTAssertEqual(keeper.calls, [.prepare, .start])
     }
 
+    func testCountdownWaitsUntilAppIsActiveAgain() throws {
+        keeper.defersPrepare = true
+        let c = make()
+        try c.startCountdown(workout: workout())
+        c.appActivityChanged(isActive: false) // Sheet still sliding away.
+        keeper.answer(nil)
+        XCTAssertNil(c.countdownRemaining, "No countdown while inactive")
+        XCTAssertEqual(player.ticks, [])
+        XCTAssertTrue(c.isPreparingStart)
+        XCTAssertNil(prepTimer.pending)
+        c.appActivityChanged(isActive: true)
+        XCTAssertFalse(c.isPreparingStart)
+        XCTAssertEqual(c.countdownRemaining, 3)
+        XCTAssertEqual(player.ticks, [3])
+        XCTAssertEqual(keeper.calls, [.prepare, .start])
+        XCTAssertNil(prepTimer.pending)
+    }
+
+    func testDeniedAnswerWhileInactiveAlsoWaitsForActive() throws {
+        keeper.defersPrepare = true
+        let c = make()
+        try c.startCountdown(workout: workout())
+        c.appActivityChanged(isActive: false)
+        keeper.answer(.denied)
+        XCTAssertNil(c.countdownRemaining)
+        c.appActivityChanged(isActive: true)
+        XCTAssertEqual(c.countdownRemaining, 3)
+        XCTAssertEqual(keeper.calls, [.prepare])
+    }
+
     func testActivityChangesWithoutPreparationArmNothing() {
         let c = make()
         c.appActivityChanged(isActive: false)
@@ -290,6 +327,8 @@ final class BackgroundSessionCoordinatorTests: XCTestCase {
         c.errorMessage = "Andere Meldung"
         try c.startCountdown(workout: workout())
         c.dismissMessage("Andere Meldung")
+        XCTAssertNil(c.errorMessage, "Dismissal is observed before the next alert")
+        flush()
         XCTAssertEqual(c.errorMessage, SessionCoordinator.deniedHint)
         c.dismissMessage("Andere Meldung") // Late duplicate dismissal of the old alert.
         XCTAssertEqual(c.errorMessage, SessionCoordinator.deniedHint, "Hint stays visible")
@@ -306,6 +345,8 @@ final class BackgroundSessionCoordinatorTests: XCTestCase {
         try c.startCountdown(workout: workout())
         XCTAssertEqual(c.errorMessage, "Andere Meldung")
         c.errorMessage = nil
+        XCTAssertNil(c.errorMessage)
+        flush()
         XCTAssertEqual(c.errorMessage, SessionCoordinator.deniedHint, "Hint follows the other message")
         c.errorMessage = nil
         XCTAssertNil(c.errorMessage)

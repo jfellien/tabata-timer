@@ -68,12 +68,19 @@ struct WorkoutListView: View {
                 }
             }
             .onAppear(perform: load)
-            .onChange(of: scenePhase) { _, _ in coordinator.refresh() }
-            .alert("Hinweis", isPresented: Binding(get: { error != nil || coordinator.errorMessage != nil }, set: { presented in
-                // Called by SwiftUI during a view update: publish afterwards.
-                if !presented { Task { @MainActor in error = nil; coordinator.errorMessage = nil } }
-            })) {
-                Button("OK", role: .cancel) { error = nil; coordinator.errorMessage = nil }
+            .onChange(of: scenePhase) { _, phase in
+                coordinator.appActivityChanged(isActive: phase == .active)
+                coordinator.refresh()
+            }
+            // The binding setter runs during a view update and only dismisses;
+            // the OK action clears exactly the shown message, so a hint queued
+            // behind it stays visible (no publishing from view updates).
+            .alert("Hinweis", isPresented: Binding(get: { error != nil || coordinator.errorMessage != nil }, set: { _ in })) {
+                let local = error
+                let shown = coordinator.errorMessage
+                Button("OK", role: .cancel) {
+                    if local != nil { error = nil } else { coordinator.dismissMessage(shown) }
+                }
             } message: { Text(error ?? coordinator.errorMessage ?? "") }
         }
         .tint(Theme.tint)

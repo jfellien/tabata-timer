@@ -72,6 +72,8 @@ final class SessionCoordinator: ObservableObject {
     private var pendingHint: String?
     /// Identifies the current start preparation; cancelled ones are ignored.
     private var preparationToken = 0
+    private var preparingWorkout: Workout?
+    private let preparationTimer: CoordinatorTicking?
     /// Answer of this run's preparation: no session start without permission.
     private var runUnavailable: WorkoutUnavailableReason?
     private var wasWorkoutActive = false
@@ -109,11 +111,13 @@ final class SessionCoordinator: ObservableObject {
          watchLink: WatchLink? = nil, signalPlayer: PhoneSignalPlaying? = nil,
          wallNow: @escaping () -> TimeInterval = { Date().timeIntervalSince1970 },
          screenAwake: ScreenAwakeControlling? = nil,
-         workoutKeeper: WorkoutSessionKeeping? = nil, ticker: CoordinatorTicking? = nil) {
+         workoutKeeper: WorkoutSessionKeeping? = nil, ticker: CoordinatorTicking? = nil,
+         preparationTimer: CoordinatorTicking? = nil) {
         self.persistence = persistence
         self.screenAwake = screenAwake
         self.workoutKeeper = workoutKeeper
         self.ticker = ticker
+        self.preparationTimer = preparationTimer
         self.watchLink = watchLink
         self.signalPlayer = signalPlayer
         self.wallNow = wallNow
@@ -141,18 +145,16 @@ final class SessionCoordinator: ObservableObject {
     /// only on first use), so it never covers the countdown or mutes its beeps.
     /// Any answer, denial or error starts the countdown.
     func startCountdown(workout: Workout) throws {
-        guard !loadFailed, currentSession == nil, countdown == nil, !isPreparingStart else { throw ControlError.unavailable }
+        if isPreparingStart { return } // Second tap while the permission is asked: ignored silently.
+        guard !loadFailed, currentSession == nil, countdown == nil else { throw ControlError.unavailable }
         _ = try Session(id: UUID(), workout: workout, start: 0) // Validate before counting down.
         guard let workoutKeeper else { return beginCountdown(workout: workout) }
         preparationToken += 1
         let token = preparationToken
         isPreparingStart = true
-        workoutKeeper.prepare { [weak self] reason in
-            guard let self, token == self.preparationToken, self.isPreparingStart else { return }
-            self.isPreparingStart = false
-            self.runUnavailable = reason
-            self.beginCountdown(workout: workout)
-        }
+        preparingWorkout = workout
+        armPreparationTimer(Self.preparationTimeout)
+        workoutKeeper.prepare { [weak self] reason in self?.finishPreparation(token, reason) }
     }
 
     private func beginCountdown(workout: Workout) {
@@ -165,7 +167,9 @@ final class SessionCoordinator: ObservableObject {
     }
 
     func cancelCountdown() {
-        if isPreparingStart { isPreparingStart = false; preparationToken += 1 }
+        if isPreparingStart {
+            isPreparingStart = false; preparingWorkout = nil; preparationToken += 1; preparationTimer?.cancel()
+        }
         guard countdown != nil else { return }
         countdown = nil
         countdownRemaining = nil
@@ -427,6 +431,40 @@ final class SessionCoordinator: ObservableObject {
                                              round: phaseState.round, cycle: phaseState.cycle, statusRevision: revision, sentAt: wallNow(), status: status))
     }
 
+    /// Upper limit for the permission answer while the app stays active.
+    static let preparationTimeout: TimeInterval = 10
+    /// After the Health sheet closed (app active again) without an answer.
+    static let preparationGraceAfterForeground: TimeInterval = 2
+
+    /// While the Health sheet is shown the app is inactive: the limit pauses,
+    /// so the countdown never starts underneath the dialog.
+    func appActivityChanged(isActive: Bool) {
+        guard isPreparingStart else { return }
+        if isActive { armPreparationTimer(Self.preparationGraceAfterForeground) } else { preparationTimer?.cancel() }
+    }
+
+    /// Clears only the message the user actually dismissed; a hint that has
+    /// replaced it in the meantime stays visible.
+    func dismissMessage(_ shown: String?) {
+        guard shown != nil, errorMessage == shown else { return }
+        errorMessage = nil
+    }
+
+    private func armPreparationTimer(_ delay: TimeInterval) {
+        let token = preparationToken
+        preparationTimer?.schedule(after: delay) { [weak self] in self?.finishPreparation(token, .failed) }
+    }
+
+    /// First of answer or time limit wins; any outcome starts the countdown.
+    private func finishPreparation(_ token: Int, _ reason: WorkoutUnavailableReason?) {
+        guard token == preparationToken, isPreparingStart, let workout = preparingWorkout else { return }
+        preparationToken += 1
+        preparationTimer?.cancel()
+        isPreparingStart = false
+        preparingWorkout = nil
+        runUnavailable = reason
+        beginCountdown(workout: workout)
+    }
     static let deniedHint = "Ohne Health-Freigabe läuft der Timer nur, solange die App geöffnet ist."
     static let unavailableHint = "Bei gesperrtem iPhone läuft der Timer hier nicht weiter – lass die App geöffnet."
 

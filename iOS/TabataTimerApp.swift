@@ -28,7 +28,8 @@ struct TabataTimerApp: App {
         // coordinator publishes its loaded state during init.
         let coordinator = SessionCoordinator(persistence: persistence, watchLink: bridge, signalPlayer: player,
                                              screenAwake: ApplicationScreenAwake(),
-                                             workoutKeeper: workoutKeeper, ticker: TaskTicker())
+                                             workoutKeeper: workoutKeeper, ticker: TaskTicker(),
+                                             preparationTimer: TaskTicker())
         _coordinator = StateObject(wrappedValue: coordinator)
     }
 

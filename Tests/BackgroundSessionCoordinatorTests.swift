@@ -11,17 +11,18 @@ final class BackgroundSessionCoordinatorTests: XCTestCase {
     private var link: TickLink!
     private var keeper: FakeKeeper!
     private var ticker: FakeTicker!
+    private var prepTimer: FakeTicker!
 
     override func setUp() async throws {
         now = 0
         file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        player = TickPlayer(); link = TickLink(); keeper = FakeKeeper(); ticker = FakeTicker()
+        player = TickPlayer(); link = TickLink(); keeper = FakeKeeper(); ticker = FakeTicker(); prepTimer = FakeTicker()
     }
 
     private func make() -> SessionCoordinator {
         SessionCoordinator(persistence: SessionPersistence(url: file), now: { [unowned self] in now },
                            watchLink: link, signalPlayer: player, wallNow: { 100 },
-                           workoutKeeper: keeper, ticker: ticker)
+                           workoutKeeper: keeper, ticker: ticker, preparationTimer: prepTimer)
     }
     private func workout() throws -> Workout {
         try Workout(id: UUID(), name: "Bg", workSeconds: 2, restSeconds: 4, rounds: 2)
@@ -152,7 +153,9 @@ final class BackgroundSessionCoordinatorTests: XCTestCase {
         XCTAssertEqual(player.ticks, [])
         XCTAssertTrue(c.isPreparingStart)
         XCTAssertNil(ticker.pending)
-        XCTAssertThrowsError(try c.startCountdown(workout: workout()), "No second start while preparing")
+        XCTAssertNoThrow(try c.startCountdown(workout: workout()), "Second tap while preparing is ignored silently")
+        XCTAssertEqual(keeper.calls, [.prepare])
+        XCTAssertNil(c.errorMessage)
         now = 7 // Time spent in the dialog does not count.
         keeper.answer(nil)
         XCTAssertFalse(c.isPreparingStart)
@@ -231,6 +234,67 @@ final class BackgroundSessionCoordinatorTests: XCTestCase {
         XCTAssertNotNil(ticker.pending)
         try c.stop()
         XCTAssertEqual(keeper.calls, [.prepare, .start, .end])
+    }
+
+    // MARK: Preparation time limit (N2)
+
+    func testPreparationTimeoutStartsCountdownWithoutSession() throws {
+        keeper.defersPrepare = true
+        let c = make()
+        try c.startCountdown(workout: workout())
+        XCTAssertEqual(prepTimer.pending, SessionCoordinator.preparationTimeout)
+        prepTimer.fire()
+        XCTAssertFalse(c.isPreparingStart)
+        XCTAssertEqual(c.countdownRemaining, 3)
+        XCTAssertEqual(c.errorMessage, SessionCoordinator.unavailableHint)
+        XCTAssertEqual(keeper.calls, [.prepare], "No session after timeout")
+        keeper.answer(nil) // Late answer is ignored.
+        XCTAssertEqual(keeper.calls, [.prepare])
+        XCTAssertEqual(player.ticks, [3])
+    }
+
+    func testDialogPausesTimeoutAndForegroundRearmsShortLimit() throws {
+        keeper.defersPrepare = true
+        let c = make()
+        try c.startCountdown(workout: workout())
+        c.appActivityChanged(isActive: false) // Health sheet is shown.
+        XCTAssertNil(prepTimer.pending, "No timeout while the dialog is open")
+        c.appActivityChanged(isActive: true)
+        XCTAssertEqual(prepTimer.pending, SessionCoordinator.preparationGraceAfterForeground)
+        keeper.answer(nil)
+        XCTAssertNil(prepTimer.pending, "Answer cancels the limit")
+        XCTAssertEqual(c.countdownRemaining, 3)
+        XCTAssertEqual(keeper.calls, [.prepare, .start])
+    }
+
+    func testActivityChangesWithoutPreparationArmNothing() {
+        let c = make()
+        c.appActivityChanged(isActive: false)
+        c.appActivityChanged(isActive: true)
+        XCTAssertNil(prepTimer.pending)
+    }
+
+    func testCancelWhilePreparingCancelsTimeout() throws {
+        keeper.defersPrepare = true
+        let c = make()
+        try c.startCountdown(workout: workout())
+        c.cancelCountdown()
+        XCTAssertNil(prepTimer.pending)
+    }
+
+    // MARK: Dismissing messages (N1)
+
+    func testDismissingOpenMessageKeepsFollowingHintUntilItsOwnDismissal() throws {
+        keeper.prepareResult = .denied
+        let c = make()
+        c.errorMessage = "Andere Meldung"
+        try c.startCountdown(workout: workout())
+        c.dismissMessage("Andere Meldung")
+        XCTAssertEqual(c.errorMessage, SessionCoordinator.deniedHint)
+        c.dismissMessage("Andere Meldung") // Late duplicate dismissal of the old alert.
+        XCTAssertEqual(c.errorMessage, SessionCoordinator.deniedHint, "Hint stays visible")
+        c.dismissMessage(SessionCoordinator.deniedHint)
+        XCTAssertNil(c.errorMessage)
     }
 
     // MARK: Hint (I2)

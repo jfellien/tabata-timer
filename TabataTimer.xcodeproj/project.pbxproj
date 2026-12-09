@@ -1,0 +1,833 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 60;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		000000000000000000000101 /* iOS/TabataTimerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000201 /* iOS/TabataTimerApp.swift */; };
+		000000000000000000000102 /* Watch/TabataTimerWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000202 /* Watch/TabataTimerWatchApp.swift */; };
+		000000000000000000000103 /* DeviceShared/SessionPersistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000203 /* DeviceShared/SessionPersistence.swift */; };
+		000000000000000000000105 /* Shared/Tests/SessionPersistenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000204 /* Shared/Tests/SessionPersistenceTests.swift */; };
+		000000000000000000000106 /* TabataCore in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000000000601 /* TabataCore */; };
+		000000000000000000000107 /* TabataCore in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000000000602 /* TabataCore */; };
+		000000000000000000000108 /* TabataCore in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000000000603 /* TabataCore */; };
+		000000000000000000000109 /* TabataTimer Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 000000000000000000000206 /* TabataTimer Watch App.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		0000000000000000000001E7 /* Tests/CountdownCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000002E7 /* Tests/CountdownCoordinatorTests.swift */; };
+		00000000000000000000010A /* Tests/SessionCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000020A /* Tests/SessionCoordinatorTests.swift */; };
+		00000000000000000000010B /* iOS/WorkoutListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000020B /* iOS/WorkoutListView.swift */; };
+		00000000000000000000010C /* iOS/WorkoutEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000020C /* iOS/WorkoutEditorView.swift */; };
+		0000000000000000000001F0 /* iOS/Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000002F0 /* iOS/Theme.swift */; };
+		00000000000000000000010D /* iOS/TimerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000020D /* iOS/TimerView.swift */; };
+		00000000000000000000010E /* Watch/WatchStatusReceiver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000020E /* Watch/WatchStatusReceiver.swift */; };
+		00000000000000000000010F /* Watch/WatchStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000020F /* Watch/WatchStatusView.swift */; };
+		000000000000000000000110 /* DeviceShared/SessionCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000210 /* DeviceShared/SessionCoordinator.swift */; };
+		000000000000000000000112 /* Tests/WorkoutUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000211 /* Tests/WorkoutUITests.swift */; };
+		000000000000000000000113 /* Tests/WatchUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000212 /* Tests/WatchUITests.swift */; };
+		000000000000000000000114 /* Tests/WatchCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000213 /* Tests/WatchCoordinatorTests.swift */; };
+		000000000000000000000115 /* TabataCore in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000000000604 /* TabataCore */; };
+		000000000000000000000116 /* Tests/LiveWatchCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000216 /* Tests/LiveWatchCoordinatorTests.swift */; };
+		000000000000000000000117 /* DeviceShared/WatchConnectivityBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000217 /* DeviceShared/WatchConnectivityBridge.swift */; };
+		000000000000000000000118 /* iOS/PhoneSignalPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000218 /* iOS/PhoneSignalPlayer.swift */; };
+		000000000000000000000119 /* DeviceShared/WatchConnectivityBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000217 /* DeviceShared/WatchConnectivityBridge.swift */; };
+		00000000000000000000011B /* Tests/DurationInputTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000021B /* Tests/DurationInputTests.swift */; };
+		00000000000000000000011A /* iOS/DurationInput.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000021A /* iOS/DurationInput.swift */; };
+		00000000000000000000011C /* iOS/Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000021C /* iOS/Assets.xcassets */; };
+		00000000000000000000011D /* iOS/Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000021C /* iOS/Assets.xcassets */; };
+		00000000000000000000011E /* iOS/LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000021E /* iOS/LaunchScreen.storyboard */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		000000000000000000000301 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 000000000000000000000011;
+			remoteInfo = "TabataTimer Watch App";
+		};
+		000000000000000000000302 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 000000000000000000000010;
+			remoteInfo = TabataTimer;
+		};
+		000000000000000000000303 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 000000000000000000000011;
+			remoteInfo = "TabataTimer Watch App";
+		};
+		000000000000000000000304 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 000000000000000000000010;
+			remoteInfo = TabataTimer;
+		};
+		000000000000000000000305 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 000000000000000000000011;
+			remoteInfo = "TabataTimer Watch App";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		000000000000000000000401 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				000000000000000000000109 /* TabataTimer Watch App.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		000000000000000000000201 /* iOS/TabataTimerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOS/TabataTimerApp.swift; sourceTree = "<group>"; };
+		000000000000000000000202 /* Watch/TabataTimerWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Watch/TabataTimerWatchApp.swift; sourceTree = "<group>"; };
+		000000000000000000000203 /* DeviceShared/SessionPersistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceShared/SessionPersistence.swift; sourceTree = "<group>"; };
+		000000000000000000000204 /* Shared/Tests/SessionPersistenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shared/Tests/SessionPersistenceTests.swift; sourceTree = "<group>"; };
+		000000000000000000000205 /* TabataTimer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TabataTimer.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000206 /* TabataTimer Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "TabataTimer Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000207 /* TabataTimerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TabataTimerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000208 /* TabataTimer Watch AppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "TabataTimer Watch AppTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		0000000000000000000002E7 /* Tests/CountdownCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/CountdownCoordinatorTests.swift; sourceTree = "<group>"; };
+		00000000000000000000020A /* Tests/SessionCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/SessionCoordinatorTests.swift; sourceTree = "<group>"; };
+		00000000000000000000020B /* iOS/WorkoutListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOS/WorkoutListView.swift; sourceTree = "<group>"; };
+		00000000000000000000020C /* iOS/WorkoutEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOS/WorkoutEditorView.swift; sourceTree = "<group>"; };
+		0000000000000000000002F0 /* iOS/Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOS/Theme.swift; sourceTree = "<group>"; };
+		00000000000000000000020D /* iOS/TimerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOS/TimerView.swift; sourceTree = "<group>"; };
+		00000000000000000000020E /* Watch/WatchStatusReceiver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Watch/WatchStatusReceiver.swift; sourceTree = "<group>"; };
+		00000000000000000000020F /* Watch/WatchStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Watch/WatchStatusView.swift; sourceTree = "<group>"; };
+		000000000000000000000210 /* DeviceShared/SessionCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceShared/SessionCoordinator.swift; sourceTree = "<group>"; };
+		000000000000000000000211 /* Tests/WorkoutUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/WorkoutUITests.swift; sourceTree = "<group>"; };
+		000000000000000000000212 /* Tests/WatchUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/WatchUITests.swift; sourceTree = "<group>"; };
+		000000000000000000000213 /* Tests/WatchCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/WatchCoordinatorTests.swift; sourceTree = "<group>"; };
+		000000000000000000000214 /* TabataTimerUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TabataTimerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000215 /* TabataTimerWatchUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TabataTimerWatchUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000216 /* Tests/LiveWatchCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/LiveWatchCoordinatorTests.swift; sourceTree = "<group>"; };
+		000000000000000000000217 /* DeviceShared/WatchConnectivityBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceShared/WatchConnectivityBridge.swift; sourceTree = "<group>"; };
+		000000000000000000000218 /* iOS/PhoneSignalPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOS/PhoneSignalPlayer.swift; sourceTree = "<group>"; };
+		00000000000000000000021B /* Tests/DurationInputTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/DurationInputTests.swift; sourceTree = "<group>"; };
+		00000000000000000000021A /* iOS/DurationInput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOS/DurationInput.swift; sourceTree = "<group>"; };
+		00000000000000000000021C /* iOS/Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = iOS/Assets.xcassets; sourceTree = "<group>"; };
+		00000000000000000000021E /* iOS/LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = iOS/LaunchScreen.storyboard; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		000000000000000000000411 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000106 /* TabataCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000412 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000107 /* TabataCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000413 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000108 /* TabataCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000414 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000115 /* TabataCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000415 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000416 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		000000000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000201 /* iOS/TabataTimerApp.swift */,
+				000000000000000000000202 /* Watch/TabataTimerWatchApp.swift */,
+				000000000000000000000203 /* DeviceShared/SessionPersistence.swift */,
+				000000000000000000000204 /* Shared/Tests/SessionPersistenceTests.swift */,
+				00000000000000000000020A /* Tests/SessionCoordinatorTests.swift */,
+				0000000000000000000002E7 /* Tests/CountdownCoordinatorTests.swift */,
+				00000000000000000000020B /* iOS/WorkoutListView.swift */,
+				00000000000000000000020C /* iOS/WorkoutEditorView.swift */,
+				00000000000000000000021A /* iOS/DurationInput.swift */,
+				00000000000000000000020D /* iOS/TimerView.swift */,
+				0000000000000000000002F0 /* iOS/Theme.swift */,
+				00000000000000000000021C /* iOS/Assets.xcassets */,
+				00000000000000000000021E /* iOS/LaunchScreen.storyboard */,
+				00000000000000000000020E /* Watch/WatchStatusReceiver.swift */,
+				00000000000000000000020F /* Watch/WatchStatusView.swift */,
+				000000000000000000000210 /* DeviceShared/SessionCoordinator.swift */,
+				000000000000000000000211 /* Tests/WorkoutUITests.swift */,
+				000000000000000000000212 /* Tests/WatchUITests.swift */,
+				000000000000000000000213 /* Tests/WatchCoordinatorTests.swift */,
+				000000000000000000000217 /* DeviceShared/WatchConnectivityBridge.swift */,
+				000000000000000000000218 /* iOS/PhoneSignalPlayer.swift */,
+				000000000000000000000216 /* Tests/LiveWatchCoordinatorTests.swift */,
+				00000000000000000000021B /* Tests/DurationInputTests.swift */,
+				000000000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		000000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000205 /* TabataTimer.app */,
+				000000000000000000000206 /* TabataTimer Watch App.app */,
+				000000000000000000000207 /* TabataTimerTests.xctest */,
+				000000000000000000000208 /* TabataTimer Watch AppTests.xctest */,
+				000000000000000000000214 /* TabataTimerUITests.xctest */,
+				000000000000000000000215 /* TabataTimerWatchUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		000000000000000000000010 /* TabataTimer */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000000000000711 /* Build configuration list for PBXNativeTarget "TabataTimer" */;
+			buildPhases = (
+				000000000000000000000421 /* Sources */,
+				000000000000000000000411 /* Frameworks */,
+				000000000000000000000431 /* Resources */,
+				000000000000000000000401 /* Embed Watch Content */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				000000000000000000000501 /* PBXTargetDependency */,
+			);
+			name = TabataTimer;
+			packageProductDependencies = (
+				000000000000000000000601 /* TabataCore */,
+			);
+			productName = TabataTimer;
+			productReference = 000000000000000000000205 /* TabataTimer.app */;
+			productType = "com.apple.product-type.application";
+		};
+		000000000000000000000011 /* TabataTimer Watch App */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000000000000712 /* Build configuration list for PBXNativeTarget "TabataTimer Watch App" */;
+			buildPhases = (
+				000000000000000000000422 /* Sources */,
+				000000000000000000000412 /* Frameworks */,
+				000000000000000000000432 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "TabataTimer Watch App";
+			packageProductDependencies = (
+				000000000000000000000602 /* TabataCore */,
+			);
+			productName = "TabataTimer Watch App";
+			productReference = 000000000000000000000206 /* TabataTimer Watch App.app */;
+			productType = "com.apple.product-type.application";
+		};
+		000000000000000000000012 /* TabataTimerTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000000000000713 /* Build configuration list for PBXNativeTarget "TabataTimerTests" */;
+			buildPhases = (
+				000000000000000000000423 /* Sources */,
+				000000000000000000000413 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				000000000000000000000502 /* PBXTargetDependency */,
+			);
+			name = TabataTimerTests;
+			packageProductDependencies = (
+				000000000000000000000603 /* TabataCore */,
+			);
+			productName = TabataTimerTests;
+			productReference = 000000000000000000000207 /* TabataTimerTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		000000000000000000000013 /* TabataTimer Watch AppTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000000000000714 /* Build configuration list for PBXNativeTarget "TabataTimer Watch AppTests" */;
+			buildPhases = (
+				000000000000000000000424 /* Sources */,
+				000000000000000000000414 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				000000000000000000000503 /* PBXTargetDependency */,
+			);
+			name = "TabataTimer Watch AppTests";
+			packageProductDependencies = (
+				000000000000000000000604 /* TabataCore */,
+			);
+			productName = "TabataTimer Watch AppTests";
+			productReference = 000000000000000000000208 /* TabataTimer Watch AppTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		000000000000000000000014 /* TabataTimerUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000000000000715 /* Build configuration list for PBXNativeTarget "TabataTimerUITests" */;
+			buildPhases = (
+				000000000000000000000425 /* Sources */,
+				000000000000000000000415 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				000000000000000000000504 /* PBXTargetDependency */,
+			);
+			name = TabataTimerUITests;
+			productName = TabataTimerUITests;
+			productReference = 000000000000000000000214 /* TabataTimerUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		000000000000000000000015 /* TabataTimerWatchUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000000000000716 /* Build configuration list for PBXNativeTarget "TabataTimerWatchUITests" */;
+			buildPhases = (
+				000000000000000000000426 /* Sources */,
+				000000000000000000000416 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				000000000000000000000505 /* PBXTargetDependency */,
+			);
+			name = TabataTimerWatchUITests;
+			productName = TabataTimerWatchUITests;
+			productReference = 000000000000000000000215 /* TabataTimerWatchUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		000000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2720;
+				TargetAttributes = {
+					000000000000000000000010 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+					000000000000000000000011 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+					000000000000000000000012 = {
+						CreatedOnToolsVersion = 27.2;
+						TestTargetID = 000000000000000000000010;
+					};
+					000000000000000000000013 = {
+						CreatedOnToolsVersion = 27.2;
+						TestTargetID = 000000000000000000000011;
+					};
+					000000000000000000000014 = {
+						CreatedOnToolsVersion = 27.2;
+						TestTargetID = 000000000000000000000010;
+					};
+					000000000000000000000015 = {
+						CreatedOnToolsVersion = 27.2;
+						TestTargetID = 000000000000000000000011;
+					};
+				};
+			};
+			buildConfigurationList = 000000000000000000000710 /* Build configuration list for PBXProject "TabataTimer" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 000000000000000000000002;
+			packageReferences = (
+				000000000000000000000600 /* XCLocalSwiftPackageReference "Shared" */,
+			);
+			productRefGroup = 000000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				000000000000000000000010 /* TabataTimer */,
+				000000000000000000000011 /* TabataTimer Watch App */,
+				000000000000000000000012 /* TabataTimerTests */,
+				000000000000000000000013 /* TabataTimer Watch AppTests */,
+				000000000000000000000014 /* TabataTimerUITests */,
+				000000000000000000000015 /* TabataTimerWatchUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		000000000000000000000431 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				00000000000000000000011C /* iOS/Assets.xcassets in Resources */,
+				00000000000000000000011E /* iOS/LaunchScreen.storyboard in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000432 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				00000000000000000000011D /* iOS/Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		000000000000000000000421 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000101 /* iOS/TabataTimerApp.swift in Sources */,
+				000000000000000000000103 /* DeviceShared/SessionPersistence.swift in Sources */,
+				00000000000000000000010B /* iOS/WorkoutListView.swift in Sources */,
+				00000000000000000000010C /* iOS/WorkoutEditorView.swift in Sources */,
+				00000000000000000000011A /* iOS/DurationInput.swift in Sources */,
+				00000000000000000000010D /* iOS/TimerView.swift in Sources */,
+				0000000000000000000001F0 /* iOS/Theme.swift in Sources */,
+				000000000000000000000110 /* DeviceShared/SessionCoordinator.swift in Sources */,
+				000000000000000000000117 /* DeviceShared/WatchConnectivityBridge.swift in Sources */,
+				000000000000000000000118 /* iOS/PhoneSignalPlayer.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000422 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000102 /* Watch/TabataTimerWatchApp.swift in Sources */,
+				00000000000000000000010E /* Watch/WatchStatusReceiver.swift in Sources */,
+				00000000000000000000010F /* Watch/WatchStatusView.swift in Sources */,
+				000000000000000000000119 /* DeviceShared/WatchConnectivityBridge.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000423 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000105 /* Shared/Tests/SessionPersistenceTests.swift in Sources */,
+				00000000000000000000010A /* Tests/SessionCoordinatorTests.swift in Sources */,
+				0000000000000000000001E7 /* Tests/CountdownCoordinatorTests.swift in Sources */,
+				000000000000000000000116 /* Tests/LiveWatchCoordinatorTests.swift in Sources */,
+				00000000000000000000011B /* Tests/DurationInputTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000424 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000114 /* Tests/WatchCoordinatorTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000425 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000112 /* Tests/WorkoutUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000426 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000113 /* Tests/WatchUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		000000000000000000000501 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 000000000000000000000011 /* TabataTimer Watch App */;
+			targetProxy = 000000000000000000000301 /* PBXContainerItemProxy */;
+		};
+		000000000000000000000502 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 000000000000000000000010 /* TabataTimer */;
+			targetProxy = 000000000000000000000302 /* PBXContainerItemProxy */;
+		};
+		000000000000000000000503 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 000000000000000000000011 /* TabataTimer Watch App */;
+			targetProxy = 000000000000000000000303 /* PBXContainerItemProxy */;
+		};
+		000000000000000000000504 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 000000000000000000000010 /* TabataTimer */;
+			targetProxy = 000000000000000000000304 /* PBXContainerItemProxy */;
+		};
+		000000000000000000000505 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 000000000000000000000011 /* TabataTimer Watch App */;
+			targetProxy = 000000000000000000000305 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		000000000000000000000721 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		000000000000000000000722 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		000000000000000000000723 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = DJQ4X92P84;
+				ENABLE_TESTABILITY = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				INFOPLIST_KEY_CFBundleDisplayName = "Tabata Timer";
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				PRODUCT_BUNDLE_IDENTIFIER = com.devcrowd.TabataTimer;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		000000000000000000000724 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = DJQ4X92P84;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				INFOPLIST_KEY_CFBundleDisplayName = "Tabata Timer";
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				PRODUCT_BUNDLE_IDENTIFIER = com.devcrowd.TabataTimer;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		000000000000000000000725 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = DJQ4X92P84;
+				ENABLE_TESTABILITY = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_WKApplication = YES;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.devcrowd.TabataTimer;
+				INFOPLIST_KEY_CFBundleDisplayName = "Tabata Timer";
+				PRODUCT_BUNDLE_IDENTIFIER = com.devcrowd.TabataTimer.watchkitapp;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		000000000000000000000726 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = DJQ4X92P84;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_WKApplication = YES;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.devcrowd.TabataTimer;
+				INFOPLIST_KEY_CFBundleDisplayName = "Tabata Timer";
+				PRODUCT_BUNDLE_IDENTIFIER = com.devcrowd.TabataTimer.watchkitapp;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		000000000000000000000727 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.devcrowd.TabataTimerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TabataTimer.app/TabataTimer";
+			};
+			name = Debug;
+		};
+		000000000000000000000728 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.devcrowd.TabataTimerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TabataTimer.app/TabataTimer";
+			};
+			name = Release;
+		};
+		000000000000000000000729 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.devcrowd.TabataTimer.watchkitappTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TabataTimer Watch App.app/TabataTimer Watch App";
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		00000000000000000000072A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.devcrowd.TabataTimer.watchkitappTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TabataTimer Watch App.app/TabataTimer Watch App";
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		00000000000000000000072B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.devcrowd.TabataTimerUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = TabataTimer;
+			};
+			name = Debug;
+		};
+		00000000000000000000072C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.devcrowd.TabataTimerUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = TabataTimer;
+			};
+			name = Release;
+		};
+		00000000000000000000072D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.devcrowd.TabataTimer.watchkitappUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_TARGET_NAME = "TabataTimer Watch App";
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		00000000000000000000072E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.devcrowd.TabataTimer.watchkitappUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_TARGET_NAME = "TabataTimer Watch App";
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		000000000000000000000710 /* Build configuration list for PBXProject "TabataTimer" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000000000721 /* Debug */,
+				000000000000000000000722 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		000000000000000000000711 /* Build configuration list for PBXNativeTarget "TabataTimer" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000000000723 /* Debug */,
+				000000000000000000000724 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		000000000000000000000712 /* Build configuration list for PBXNativeTarget "TabataTimer Watch App" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000000000725 /* Debug */,
+				000000000000000000000726 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		000000000000000000000713 /* Build configuration list for PBXNativeTarget "TabataTimerTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000000000727 /* Debug */,
+				000000000000000000000728 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		000000000000000000000714 /* Build configuration list for PBXNativeTarget "TabataTimer Watch AppTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000000000729 /* Debug */,
+				00000000000000000000072A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		000000000000000000000715 /* Build configuration list for PBXNativeTarget "TabataTimerUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				00000000000000000000072B /* Debug */,
+				00000000000000000000072C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		000000000000000000000716 /* Build configuration list for PBXNativeTarget "TabataTimerWatchUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				00000000000000000000072D /* Debug */,
+				00000000000000000000072E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		000000000000000000000600 /* XCLocalSwiftPackageReference "Shared" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Shared;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		000000000000000000000601 /* TabataCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 000000000000000000000600 /* XCLocalSwiftPackageReference "Shared" */;
+			productName = TabataCore;
+		};
+		000000000000000000000602 /* TabataCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 000000000000000000000600 /* XCLocalSwiftPackageReference "Shared" */;
+			productName = TabataCore;
+		};
+		000000000000000000000603 /* TabataCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 000000000000000000000600 /* XCLocalSwiftPackageReference "Shared" */;
+			productName = TabataCore;
+		};
+		000000000000000000000604 /* TabataCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 000000000000000000000600 /* XCLocalSwiftPackageReference "Shared" */;
+			productName = TabataCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 000000000000000000000001 /* Project object */;
+}

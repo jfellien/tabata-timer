@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="23504" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" launchScreen="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="LSV-vc-001">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="23506"/>
+        <capability name="Named colors" minToolsVersion="9.0"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <scenes>
+        <scene sceneID="LSS-sc-001">
+            <objects>
+                <viewController id="LSV-vc-001" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="LSV-vw-001">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="LaunchRing" translatesAutoresizingMaskIntoConstraints="NO" id="LSR-im-001">
+                                <rect key="frame" x="148.66666666666666" y="342" width="96" height="96"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="96" id="LSC-w-001"/>
+                                    <constraint firstAttribute="height" constant="96" id="LSC-h-001"/>
+                                </constraints>
+                            </imageView>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="Tabata Timer" textAlignment="center" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="LST-lb-001">
+                                <rect key="frame" x="120" y="462" width="153" height="30"/>
+                                <fontDescription key="fontDescription" name="Georgia" family="Georgia" pointSize="26"/>
+                                <color key="textColor" name="LaunchTitle"/>
+                                <nil key="highlightedColor"/>
+                            </label>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="Entwickelt von Claude &amp; DevCrowd" textAlignment="center" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="LSD-lb-001">
+                                <rect key="frame" x="96" y="773" width="201" height="15"/>
+                                <fontDescription key="fontDescription" type="system" pointSize="12"/>
+                                <color key="textColor" name="LaunchCredit"/>
+                                <nil key="highlightedColor"/>
+                            </label>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="LSG-sa-001"/>
+                        <color key="backgroundColor" name="LaunchPaper"/>
+                        <constraints>
+                            <constraint firstItem="LSR-im-001" firstAttribute="centerX" secondItem="LSV-vw-001" secondAttribute="centerX" id="LSC-cx-001"/>
+                            <constraint firstItem="LSR-im-001" firstAttribute="centerY" secondItem="LSV-vw-001" secondAttribute="centerY" constant="-36" id="LSC-cy-001"/>
+                            <constraint firstItem="LST-lb-001" firstAttribute="top" secondItem="LSR-im-001" secondAttribute="bottom" constant="24" id="LSC-tt-001"/>
+                            <constraint firstItem="LST-lb-001" firstAttribute="centerX" secondItem="LSV-vw-001" secondAttribute="centerX" id="LSC-tx-001"/>
+                            <constraint firstItem="LSD-lb-001" firstAttribute="centerX" secondItem="LSV-vw-001" secondAttribute="centerX" id="LSC-dx-001"/>
+                            <constraint firstItem="LSG-sa-001" firstAttribute="bottom" secondItem="LSD-lb-001" secondAttribute="bottom" constant="30" id="LSC-db-001"/>
+                        </constraints>
+                    </view>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="LSF-fr-001" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+        </scene>
+    </scenes>
+    <resources>
+        <image name="LaunchRing" width="96" height="96"/>
+        <namedColor name="LaunchCredit"><color red="0.5" green="0.46" blue="0.42" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
+        <namedColor name="LaunchPaper"><color red="0.965" green="0.955" blue="0.94" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
+        <namedColor name="LaunchTitle"><color red="0.24" green="0.2" blue="0.17" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
+    </resources>
+</document>

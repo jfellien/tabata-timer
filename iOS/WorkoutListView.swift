@@ -69,7 +69,10 @@ struct WorkoutListView: View {
             }
             .onAppear(perform: load)
             .onChange(of: scenePhase) { _, _ in coordinator.refresh() }
-            .alert("Hinweis", isPresented: Binding(get: { error != nil || coordinator.errorMessage != nil }, set: { if !$0 { error = nil; coordinator.errorMessage = nil } })) {
+            .alert("Hinweis", isPresented: Binding(get: { error != nil || coordinator.errorMessage != nil }, set: { presented in
+                // Called by SwiftUI during a view update: publish afterwards.
+                if !presented { Task { @MainActor in error = nil; coordinator.errorMessage = nil } }
+            })) {
                 Button("OK", role: .cancel) { error = nil; coordinator.errorMessage = nil }
             } message: { Text(error ?? coordinator.errorMessage ?? "") }
         }

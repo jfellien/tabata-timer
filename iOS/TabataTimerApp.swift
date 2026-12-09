@@ -12,19 +12,24 @@ struct TabataTimerApp: App {
         let player = PhoneSignalPlayer()
         let keeper = HealthWorkoutSessionKeeper()
         player.isBackgroundAllowed = { [weak keeper] in keeper?.isActive ?? false }
+        var workoutKeeper: WorkoutSessionKeeping? = keeper
         let persistence: SessionPersistence
         #if DEBUG
         if let token = ProcessInfo.processInfo.environment["UI_TEST_TOKEN"] {
             let directory = FileManager.default.temporaryDirectory.appendingPathComponent("ui-\(token)", isDirectory: true)
             persistence = SessionPersistence(url: directory.appendingPathComponent("session.json"))
+            // UI tests stay deterministic: no Health dialog/hint (keeper is covered by unit tests).
+            workoutKeeper = nil
         } else { persistence = SessionPersistence() }
         #else
         persistence = SessionPersistence()
         #endif
-        _coordinator = StateObject(wrappedValue: SessionCoordinator(persistence: persistence,
-                                                                  watchLink: bridge, signalPlayer: player,
-                                                                  screenAwake: ApplicationScreenAwake(),
-                                                                  workoutKeeper: keeper, ticker: TaskTicker()))
+        // Built here, not lazily inside SwiftUI's first view update: the
+        // coordinator publishes its loaded state during init.
+        let coordinator = SessionCoordinator(persistence: persistence, watchLink: bridge, signalPlayer: player,
+                                             screenAwake: ApplicationScreenAwake(),
+                                             workoutKeeper: workoutKeeper, ticker: TaskTicker())
+        _coordinator = StateObject(wrappedValue: coordinator)
     }
 
     var body: some Scene {

@@ -80,21 +80,21 @@ final class BackgroundSessionCoordinatorTests: XCTestCase {
         let c = make()
         XCTAssertEqual(keeper.calls, [])
         try c.startCountdown(workout: workout())
-        XCTAssertEqual(keeper.calls, [.start], "Session starts with countdown")
+        XCTAssertEqual(keeper.calls, [.prepare, .start], "Session starts with countdown")
         while c.currentSession == nil { try fire() }
-        XCTAssertEqual(keeper.calls, [.start], "No second start when the run begins")
+        XCTAssertEqual(keeper.calls, [.prepare, .start], "No second start when the run begins")
         try c.pause()
         try c.resume()
-        XCTAssertEqual(keeper.calls, [.start, .pause, .resume])
+        XCTAssertEqual(keeper.calls, [.prepare, .start, .pause, .resume])
         try c.stop()
-        XCTAssertEqual(keeper.calls, [.start, .pause, .resume, .end])
+        XCTAssertEqual(keeper.calls, [.prepare, .start, .pause, .resume, .end])
     }
 
     func testSessionEndsOnCountdownCancel() throws {
         let c = make()
         try c.startCountdown(workout: workout())
         c.cancelCountdown()
-        XCTAssertEqual(keeper.calls, [.start, .end])
+        XCTAssertEqual(keeper.calls, [.prepare, .start, .end])
     }
 
     func testSessionEndsWhenFinished() throws {
@@ -103,9 +103,9 @@ final class BackgroundSessionCoordinatorTests: XCTestCase {
         now = 3; c.refresh()
         now = 100; c.refresh()
         XCTAssertEqual(c.phaseState?.phase, .finished)
-        XCTAssertEqual(keeper.calls, [.start, .end])
+        XCTAssertEqual(keeper.calls, [.prepare, .start, .end])
         try c.stop()
-        XCTAssertEqual(keeper.calls, [.start, .end], "No second end")
+        XCTAssertEqual(keeper.calls, [.prepare, .start, .end], "No second end")
     }
 
     func testSessionEndsWhenStartAfterCountdownFails() throws {
@@ -115,7 +115,7 @@ final class BackgroundSessionCoordinatorTests: XCTestCase {
         now = 3; c.refresh()
         XCTAssertNil(c.currentSession)
         XCTAssertNotNil(c.errorMessage)
-        XCTAssertEqual(keeper.calls, [.start, .end])
+        XCTAssertEqual(keeper.calls, [.prepare, .start, .end])
         XCTAssertNil(ticker.pending)
     }
 
@@ -142,21 +142,82 @@ final class BackgroundSessionCoordinatorTests: XCTestCase {
         XCTAssertEqual(keeper.calls, [])
     }
 
-    func testDeniedSessionStillTrainsAndHintsOnce() throws {
+    // MARK: Authorization before countdown (I1)
+
+    func testCountdownWaitsForAuthorizationAnswer() throws {
+        keeper.defersPrepare = true
+        let c = make()
+        try c.startCountdown(workout: workout())
+        XCTAssertNil(c.countdownRemaining, "No countdown while the Health dialog is open")
+        XCTAssertEqual(player.ticks, [])
+        XCTAssertTrue(c.isPreparingStart)
+        XCTAssertNil(ticker.pending)
+        XCTAssertThrowsError(try c.startCountdown(workout: workout()), "No second start while preparing")
+        now = 7 // Time spent in the dialog does not count.
+        keeper.answer(nil)
+        XCTAssertFalse(c.isPreparingStart)
+        XCTAssertEqual(c.countdownRemaining, 3)
+        XCTAssertEqual(player.ticks, [3])
+        XCTAssertEqual(keeper.calls, [.prepare, .start])
+        while c.currentSession == nil { try fire() }
+        XCTAssertEqual(player.ticks, [3, 2, 1])
+        XCTAssertEqual(player.events, [.work])
+    }
+
+    func testDeniedAuthorizationStillStartsCountdownWithoutSessionAndHintsOnce() throws {
+        keeper.defersPrepare = true
+        let c = make()
+        try c.startCountdown(workout: workout())
+        keeper.answer(.denied)
+        XCTAssertEqual(c.countdownRemaining, 3, "Denial never blocks")
+        XCTAssertEqual(c.errorMessage, SessionCoordinator.deniedHint)
+        XCTAssertEqual(keeper.calls, [.prepare], "No session without permission")
+        c.errorMessage = nil
+        while c.currentSession == nil { try fire() }
+        XCTAssertEqual(c.phaseState?.phase, .work)
+        try c.pause(); try c.resume()
+        XCTAssertEqual(keeper.calls, [.prepare])
+        try c.stop()
+        keeper.defersPrepare = false; keeper.prepareResult = .denied
+        try c.startCountdown(workout: workout())
+        XCTAssertEqual(c.countdownRemaining, 3)
+        XCTAssertNil(c.errorMessage, "Hint is shown only once")
+    }
+
+    func testUnsupportedAuthorizationHintsLockText() throws {
+        keeper.prepareResult = .unsupported
+        let c = make()
+        try c.startCountdown(workout: workout())
+        XCTAssertEqual(c.countdownRemaining, 3)
+        XCTAssertEqual(c.errorMessage, SessionCoordinator.unavailableHint)
+    }
+
+    func testCancelWhilePreparingStartsNothing() throws {
+        keeper.defersPrepare = true
+        let c = make()
+        try c.startCountdown(workout: workout())
+        c.cancelCountdown()
+        XCTAssertFalse(c.isPreparingStart)
+        keeper.answer(nil)
+        XCTAssertNil(c.countdownRemaining)
+        XCTAssertEqual(keeper.calls, [.prepare])
+        XCTAssertEqual(player.ticks, [])
+    }
+
+    func testSessionStartFailureStillTrainsNoRetryAndFailureText() throws {
         keeper.failOnStart = true
         let c = make()
         try c.startCountdown(workout: workout())
-        XCTAssertEqual(c.errorMessage, SessionCoordinator.backgroundUnavailableHint)
+        XCTAssertEqual(c.errorMessage, SessionCoordinator.unavailableHint)
         c.errorMessage = nil
         while c.currentSession == nil { try fire() }
         XCTAssertEqual(c.phaseState?.phase, .work, "Training starts anyway")
-        XCTAssertEqual(keeper.calls, [.start], "No retry within the same run")
         try c.pause(); try c.resume()
-        XCTAssertEqual(keeper.calls, [.start], "Failed session is not paused/resumed")
+        XCTAssertEqual(keeper.calls, [.prepare, .start], "Failed session is not paused/resumed")
         try c.stop()
-        XCTAssertEqual(keeper.calls, [.start, .end])
+        XCTAssertEqual(keeper.calls, [.prepare, .start, .end])
         try c.startCountdown(workout: workout())
-        XCTAssertEqual(keeper.calls, [.start, .end, .start])
+        XCTAssertEqual(keeper.calls, [.prepare, .start, .end, .prepare, .start])
         XCTAssertNil(c.errorMessage, "Hint is shown only once")
     }
 
@@ -164,25 +225,79 @@ final class BackgroundSessionCoordinatorTests: XCTestCase {
         let c = make()
         try c.startCountdown(workout: workout())
         while c.currentSession == nil { try fire() }
-        keeper.report?()
-        XCTAssertEqual(c.errorMessage, SessionCoordinator.backgroundUnavailableHint)
+        keeper.report?(.failed)
+        XCTAssertEqual(c.errorMessage, SessionCoordinator.unavailableHint)
         XCTAssertEqual(c.phaseState?.phase, .work)
         XCTAssertNotNil(ticker.pending)
         try c.stop()
-        XCTAssertEqual(keeper.calls, [.start, .end])
+        XCTAssertEqual(keeper.calls, [.prepare, .start, .end])
+    }
+
+    // MARK: Hint (I2)
+
+    func testHintWaitsForOpenMessageAndAppearsOnce() throws {
+        keeper.prepareResult = .denied
+        let c = make()
+        c.errorMessage = "Andere Meldung"
+        try c.startCountdown(workout: workout())
+        XCTAssertEqual(c.errorMessage, "Andere Meldung")
+        c.errorMessage = nil
+        XCTAssertEqual(c.errorMessage, SessionCoordinator.deniedHint, "Hint follows the other message")
+        c.errorMessage = nil
+        XCTAssertNil(c.errorMessage)
+        try c.stop()
+        try c.startCountdown(workout: workout())
+        XCTAssertNil(c.errorMessage)
+    }
+
+    func testHintTexts() {
+        XCTAssertEqual(SessionCoordinator.deniedHint, "Ohne Health-Freigabe läuft der Timer nur, solange die App geöffnet ist.")
+        XCTAssertEqual(SessionCoordinator.unavailableHint, "Bei gesperrtem iPhone läuft der Timer hier nicht weiter – lass die App geöffnet.")
+    }
+
+    // MARK: Audio session (M2)
+
+    func testAudioSessionReleasedOnceAtEveryWorkoutEnd() throws {
+        let c = make()
+        try c.startCountdown(workout: workout())
+        c.cancelCountdown()
+        XCTAssertEqual(player.audioEnded, 1, "Cancelled countdown")
+        try c.startCountdown(workout: workout())
+        while c.phaseState?.phase != .finished { try fire() }
+        XCTAssertEqual(player.audioEnded, 2, "Finished")
+        try c.stop()
+        XCTAssertEqual(player.audioEnded, 2, "No second release")
+        try c.startCountdown(workout: workout())
+        while c.currentSession == nil { try fire() }
+        try c.pause()
+        XCTAssertEqual(player.audioEnded, 2, "Pause keeps the session")
+        try c.stop()
+        XCTAssertEqual(player.audioEnded, 3, "Stopped")
     }
 }
 
 @MainActor
 private final class FakeKeeper: WorkoutSessionKeeping {
-    enum Call: Equatable { case start, pause, resume, end }
+    enum Call: Equatable { case prepare, start, pause, resume, end }
     var calls: [Call] = []
     var failOnStart = false
-    var report: (() -> Void)?
-    func start(onUnavailable: @escaping @MainActor () -> Void) {
+    /// nil: answers immediately with `prepareResult`; otherwise held until `answer`.
+    var defersPrepare = false
+    var prepareResult: WorkoutUnavailableReason?
+    private var pendingPrepare: (@MainActor (WorkoutUnavailableReason?) -> Void)?
+    var report: ((WorkoutUnavailableReason) -> Void)?
+    func prepare(completion: @escaping @MainActor (WorkoutUnavailableReason?) -> Void) {
+        calls.append(.prepare)
+        if defersPrepare { pendingPrepare = completion } else { completion(prepareResult) }
+    }
+    func answer(_ result: WorkoutUnavailableReason?) {
+        let completion = pendingPrepare; pendingPrepare = nil
+        completion?(result)
+    }
+    func start(onUnavailable: @escaping @MainActor (WorkoutUnavailableReason) -> Void) {
         calls.append(.start)
         report = onUnavailable
-        if failOnStart { onUnavailable() }
+        if failOnStart { onUnavailable(.failed) }
     }
     func pause() { calls.append(.pause) }
     func resume() { calls.append(.resume) }
@@ -210,6 +325,8 @@ private final class TickPlayer: PhoneSignalPlaying {
     var ticks: [Int] = []
     func play(_ event: Phase) { events.append(event) }
     func playCountdownTick(_ number: Int) { ticks.append(number) }
+    var audioEnded = 0
+    func workoutAudioEnded() { audioEnded += 1 }
 }
 
 @MainActor

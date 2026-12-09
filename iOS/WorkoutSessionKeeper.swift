@@ -11,7 +11,7 @@ final class HealthWorkoutSessionKeeper: NSObject, WorkoutSessionKeeping {
     private let store = HKHealthStore()
     /// Identifies the current start; late callbacks of earlier starts are ignored.
     private var attempt = 0
-    private var onUnavailable: (@MainActor () -> Void)?
+    private var onUnavailable: (@MainActor (WorkoutUnavailableReason) -> Void)?
     private var wantsPaused = false
     private var session: AnyObject?   // HKWorkoutSession
     private var builder: AnyObject?   // HKLiveWorkoutBuilder
@@ -19,16 +19,35 @@ final class HealthWorkoutSessionKeeper: NSObject, WorkoutSessionKeeping {
     /// True while a workout session is active (used for background output).
     private(set) var isActive = false
 
-    func start(onUnavailable: @escaping @MainActor () -> Void) {
+    /// Settles the permission before the countdown (dialog only on first use).
+    /// Always answers: nil = session possible, otherwise the reason.
+    func prepare(completion: @escaping @MainActor (WorkoutUnavailableReason?) -> Void) {
+        guard #available(iOS 26, *), HKHealthStore.isHealthDataAvailable() else { return completion(.unsupported) }
+        let type = HKObjectType.workoutType()
+        switch store.authorizationStatus(for: type) {
+        case .sharingAuthorized: return completion(nil)
+        case .sharingDenied: return completion(.denied)
+        default: break
+        }
+        store.requestAuthorization(toShare: [type], read: []) { [weak self] _, error in
+            Task { @MainActor in
+                guard let self else { return completion(.failed) }
+                if self.store.authorizationStatus(for: type) == .sharingAuthorized { completion(nil) }
+                else { completion(error == nil ? .denied : .failed) }
+            }
+        }
+    }
+
+    func start(onUnavailable: @escaping @MainActor (WorkoutUnavailableReason) -> Void) {
         end()
         attempt += 1
         let token = attempt
         self.onUnavailable = onUnavailable
         wantsPaused = false
-        guard #available(iOS 26, *), HKHealthStore.isHealthDataAvailable() else { return fail(token) }
-        store.requestAuthorization(toShare: [HKObjectType.workoutType()], read: []) { [weak self] _, _ in
-            Task { @MainActor in self?.authorizationFinished(token) }
-        }
+        guard #available(iOS 26, *), HKHealthStore.isHealthDataAvailable() else { return fail(token, .unsupported) }
+        // E.g. after recovery without a new preparation: never ask here.
+        guard store.authorizationStatus(for: HKObjectType.workoutType()) == .sharingAuthorized else { return fail(token, .denied) }
+        startSession(token)
     }
 
     func pause() {
@@ -57,16 +76,14 @@ final class HealthWorkoutSessionKeeper: NSObject, WorkoutSessionKeeping {
         builder = nil
     }
 
-    private func fail(_ token: Int) {
+    private func fail(_ token: Int, _ reason: WorkoutUnavailableReason = .failed) {
         guard token == attempt, let onUnavailable else { return }
         end()
-        onUnavailable()
+        onUnavailable(reason)
     }
 
-    private func authorizationFinished(_ token: Int) {
-        guard token == attempt else { return }
-        guard #available(iOS 26, *),
-              store.authorizationStatus(for: HKObjectType.workoutType()) == .sharingAuthorized else { return fail(token) }
+    private func startSession(_ token: Int) {
+        guard #available(iOS 26, *) else { return fail(token, .unsupported) }
         let configuration = HKWorkoutConfiguration()
         configuration.activityType = .highIntensityIntervalTraining
         configuration.locationType = .indoor

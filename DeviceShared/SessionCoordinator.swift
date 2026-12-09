@@ -7,10 +7,12 @@ protocol PhoneSignalPlaying: AnyObject {
     func play(_ event: Phase)
     /// Short bright beep for the 3-2-1 start countdown.
     func playCountdownTick(_ number: Int)
+    func workoutAudioEnded()
 }
 
 extension PhoneSignalPlaying {
     func playCountdownTick(_ number: Int) {}
+    func workoutAudioEnded() {}
 }
 
 /// Keeps the display awake while a workout is active (foreground only).
@@ -23,8 +25,12 @@ protocol ScreenAwakeControlling: AnyObject {
 /// while a workout is active. Failures and denials are reported once per
 /// start via `onUnavailable`; they never block the timer.
 @MainActor
+enum WorkoutUnavailableReason: Equatable { case denied, unsupported, failed }
+
+@MainActor
 protocol WorkoutSessionKeeping: AnyObject {
-    func start(onUnavailable: @escaping @MainActor () -> Void)
+    func prepare(completion: @escaping @MainActor (WorkoutUnavailableReason?) -> Void)
+    func start(onUnavailable: @escaping @MainActor (WorkoutUnavailableReason) -> Void)
     func pause()
     func resume()
     func end()
@@ -43,7 +49,12 @@ protocol CoordinatorTicking: AnyObject {
 final class SessionCoordinator: ObservableObject {
     @Published private(set) var currentSession: Session?
     @Published private(set) var phaseState: PhaseState?
-    @Published var errorMessage: String?
+    @Published var errorMessage: String? {
+        // A pending background hint follows once the open message is dismissed.
+        didSet { if errorMessage == nil { showPendingHint() } }
+    }
+    /// True while the Health permission is asked before the countdown begins.
+    @Published private(set) var isPreparingStart = false
     /// Seconds left in the non-persisted start countdown (3, 2, 1); nil otherwise.
     @Published private(set) var countdownRemaining: Int?
     /// Displayed countdown number: 3 only at the exact start, then 2 · 1 · 0
@@ -54,9 +65,16 @@ final class SessionCoordinator: ObservableObject {
     private let screenAwake: ScreenAwakeControlling?
     private let workoutKeeper: WorkoutSessionKeeping?
     private let ticker: CoordinatorTicking?
-    private enum KeeperState { case none, running, paused, failed }
+    /// skipped: no session started this run (permission denied/unsupported).
+    private enum KeeperState { case none, running, paused, failed, skipped }
     private var keeperState: KeeperState = .none
     private var backgroundHintShown = false
+    private var pendingHint: String?
+    /// Identifies the current start preparation; cancelled ones are ignored.
+    private var preparationToken = 0
+    /// Answer of this run's preparation: no session start without permission.
+    private var runUnavailable: WorkoutUnavailableReason?
+    private var wasWorkoutActive = false
     var countdownWorkout: Workout? { countdown?.workout }
     /// Identity of the last rest/recovery countdown beep (iPhone only).
     private struct BreakTick: Equatable { let sessionID: UUID; let cycle: Int; let round: Int; let phase: Phase; let number: Int }
@@ -119,9 +137,26 @@ final class SessionCoordinator: ObservableObject {
     /// Begins the 3-second countdown. Nothing is persisted and no Watch status
     /// changes until the countdown ends; the session then starts exactly at
     /// the countdown end.
+    /// With a workout keeper the Health permission is settled first (dialog
+    /// only on first use), so it never covers the countdown or mutes its beeps.
+    /// Any answer, denial or error starts the countdown.
     func startCountdown(workout: Workout) throws {
-        guard !loadFailed, currentSession == nil, countdown == nil else { throw ControlError.unavailable }
+        guard !loadFailed, currentSession == nil, countdown == nil, !isPreparingStart else { throw ControlError.unavailable }
         _ = try Session(id: UUID(), workout: workout, start: 0) // Validate before counting down.
+        guard let workoutKeeper else { return beginCountdown(workout: workout) }
+        preparationToken += 1
+        let token = preparationToken
+        isPreparingStart = true
+        workoutKeeper.prepare { [weak self] reason in
+            guard let self, token == self.preparationToken, self.isPreparingStart else { return }
+            self.isPreparingStart = false
+            self.runUnavailable = reason
+            self.beginCountdown(workout: workout)
+        }
+    }
+
+    private func beginCountdown(workout: Workout) {
+        guard currentSession == nil, countdown == nil else { return }
         countdown = (workout, now() + TimeInterval(Self.countdownSeconds))
         countdownRemaining = Self.countdownSeconds
         countdownDisplay = Self.countdownSeconds
@@ -130,6 +165,7 @@ final class SessionCoordinator: ObservableObject {
     }
 
     func cancelCountdown() {
+        if isPreparingStart { isPreparingStart = false; preparationToken += 1 }
         guard countdown != nil else { return }
         countdown = nil
         countdownRemaining = nil
@@ -270,6 +306,8 @@ final class SessionCoordinator: ObservableObject {
     private func updateScreenAwake() {
         let active = countdown != nil || (currentSession != nil && phaseState?.phase != .finished)
         if screenAwake?.isIdleTimerDisabled != active { screenAwake?.isIdleTimerDisabled = active }
+        if wasWorkoutActive, !active { signalPlayer?.workoutAudioEnded() }
+        wasWorkoutActive = active
         updateWorkoutSession()
         scheduleTick()
     }
@@ -302,24 +340,45 @@ final class SessionCoordinator: ObservableObject {
 
         switch (keeperState, desired) {
         case (.none, .running):
+            if let reason = runUnavailable {
+                keeperState = .skipped
+                showBackgroundHint(for: reason)
+                return
+            }
             keeperState = .running
-            workoutKeeper.start { [weak self] in self?.workoutSessionUnavailable() }
+            workoutKeeper.start { [weak self] reason in self?.workoutSessionUnavailable(reason) }
         case (.running, .paused): keeperState = .paused; workoutKeeper.pause()
         case (.paused, .running): keeperState = .running; workoutKeeper.resume()
-        case (.running, .none), (.paused, .none), (.failed, .none):
-            keeperState = .none; workoutKeeper.end()
+        case (.running, .none), (.paused, .none):
+            keeperState = .none; runUnavailable = nil; workoutKeeper.end()
+        case (.skipped, .none):
+            keeperState = .none; runUnavailable = nil
+        case (.failed, .none):
+            keeperState = .none; runUnavailable = nil; workoutKeeper.end()
         default: break
         }
     }
 
     /// Denied, unsupported or failed: training continues in the foreground;
     /// one subtle hint per app run, no retry until the workout ends.
-    private func workoutSessionUnavailable() {
+    private func workoutSessionUnavailable(_ reason: WorkoutUnavailableReason) {
         guard keeperState == .running || keeperState == .paused else { return }
         keeperState = .failed
+        showBackgroundHint(for: reason)
+    }
+
+    /// Once per app run; waits behind an open message instead of being lost.
+    private func showBackgroundHint(for reason: WorkoutUnavailableReason) {
         guard !backgroundHintShown else { return }
+        pendingHint = reason == .denied ? Self.deniedHint : Self.unavailableHint
+        if errorMessage == nil { showPendingHint() }
+    }
+
+    private func showPendingHint() {
+        guard let hint = pendingHint, !backgroundHintShown else { return }
+        pendingHint = nil
         backgroundHintShown = true
-        if errorMessage == nil { errorMessage = Self.backgroundUnavailableHint }
+        errorMessage = hint
     }
 
     private func updateState() {
@@ -368,7 +427,8 @@ final class SessionCoordinator: ObservableObject {
                                              round: phaseState.round, cycle: phaseState.cycle, statusRevision: revision, sentAt: wallNow(), status: status))
     }
 
-    static let backgroundUnavailableHint = "Ohne Health-Freigabe läuft der Timer nur, solange die App geöffnet ist."
+    static let deniedHint = "Ohne Health-Freigabe läuft der Timer nur, solange die App geöffnet ist."
+    static let unavailableHint = "Bei gesperrtem iPhone läuft der Timer hier nicht weiter – lass die App geöffnet."
 
     enum ControlError: LocalizedError {
         case unavailable

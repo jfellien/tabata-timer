@@ -36,7 +36,23 @@ final class PhoneSignalPlayer: PhoneSignalPlaying {
         playTone(frequency: frequency, volume: 0.6, duration: 0.2)
     }
 
+    /// Workout over: back to ambient and release the session (others may
+    /// resume), after the last tone has had time to play.
+    func workoutAudioEnded() {
+        releaseTask?.cancel()
+        releaseTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(0.6))
+            guard let self, !Task.isCancelled else { return }
+            self.audioPlayer = nil
+            let session = AVAudioSession.sharedInstance()
+            try? session.setCategory(.ambient, mode: .default, options: [.mixWithOthers])
+            try? session.setActive(false, options: .notifyOthersOnDeactivation)
+        }
+    }
+    private var releaseTask: Task<Void, Never>?
+
     private func playTone(frequency: Double, volume: Float, duration: Double) {
+        releaseTask?.cancel(); releaseTask = nil
         do {
             let session = AVAudioSession.sharedInstance()
             // Ambient is silenced by locking; background signals need playback (mixed, never interrupting music).

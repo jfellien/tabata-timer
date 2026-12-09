@@ -10,6 +10,8 @@ struct TabataTimerApp: App {
     init() {
         let bridge = WatchConnectivityBridge()
         let player = PhoneSignalPlayer()
+        let keeper = HealthWorkoutSessionKeeper()
+        player.isBackgroundAllowed = { [weak keeper] in keeper?.isActive ?? false }
         let persistence: SessionPersistence
         #if DEBUG
         if let token = ProcessInfo.processInfo.environment["UI_TEST_TOKEN"] {
@@ -21,7 +23,8 @@ struct TabataTimerApp: App {
         #endif
         _coordinator = StateObject(wrappedValue: SessionCoordinator(persistence: persistence,
                                                                   watchLink: bridge, signalPlayer: player,
-                                                                  screenAwake: ApplicationScreenAwake()))
+                                                                  screenAwake: ApplicationScreenAwake(),
+                                                                  workoutKeeper: keeper, ticker: TaskTicker()))
     }
 
     var body: some Scene {

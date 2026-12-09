@@ -19,6 +19,24 @@ protocol ScreenAwakeControlling: AnyObject {
     var isIdleTimerDisabled: Bool { get set }
 }
 
+/// Keeps the app running in the background (e.g. a HealthKit workout session)
+/// while a workout is active. Failures and denials are reported once per
+/// start via `onUnavailable`; they never block the timer.
+@MainActor
+protocol WorkoutSessionKeeping: AnyObject {
+    func start(onUnavailable: @escaping @MainActor () -> Void)
+    func pause()
+    func resume()
+    func end()
+}
+
+/// Single pending one-shot tick; scheduling replaces the previous one.
+@MainActor
+protocol CoordinatorTicking: AnyObject {
+    func schedule(after delay: TimeInterval, _ action: @escaping @MainActor () -> Void)
+    func cancel()
+}
+
 /// The iPhone owns the monotonic timer. Adapters receive observations only;
 /// transport failures never become timer-control or persistence errors.
 @MainActor
@@ -34,6 +52,11 @@ final class SessionCoordinator: ObservableObject {
     static let countdownSeconds = 3
     private var countdown: (workout: Workout, end: TimeInterval)?
     private let screenAwake: ScreenAwakeControlling?
+    private let workoutKeeper: WorkoutSessionKeeping?
+    private let ticker: CoordinatorTicking?
+    private enum KeeperState { case none, running, paused, failed }
+    private var keeperState: KeeperState = .none
+    private var backgroundHintShown = false
     var countdownWorkout: Workout? { countdown?.workout }
     /// Identity of the last rest/recovery countdown beep (iPhone only).
     private struct BreakTick: Equatable { let sessionID: UUID; let cycle: Int; let round: Int; let phase: Phase; let number: Int }
@@ -67,9 +90,12 @@ final class SessionCoordinator: ObservableObject {
     init(persistence: SessionPersistence = SessionPersistence(), now: (() -> TimeInterval)? = nil,
          watchLink: WatchLink? = nil, signalPlayer: PhoneSignalPlaying? = nil,
          wallNow: @escaping () -> TimeInterval = { Date().timeIntervalSince1970 },
-         screenAwake: ScreenAwakeControlling? = nil) {
+         screenAwake: ScreenAwakeControlling? = nil,
+         workoutKeeper: WorkoutSessionKeeping? = nil, ticker: CoordinatorTicking? = nil) {
         self.persistence = persistence
         self.screenAwake = screenAwake
+        self.workoutKeeper = workoutKeeper
+        self.ticker = ticker
         self.watchLink = watchLink
         self.signalPlayer = signalPlayer
         self.wallNow = wallNow
@@ -215,6 +241,7 @@ final class SessionCoordinator: ObservableObject {
     private var lastPersistedSecond: Int?
 
     func refresh() {
+        defer { scheduleTick() }
         if countdown != nil { refreshCountdown(); return }
         updateState()
         guard let session = currentSession, session.status == .running,
@@ -238,9 +265,61 @@ final class SessionCoordinator: ObservableObject {
         signalPlayer?.playCountdownTick(tick.number)
     }
 
+    /// Screen-awake (foreground), workout session (background) and the
+    /// coordinator tick all follow the same state.
     private func updateScreenAwake() {
         let active = countdown != nil || (currentSession != nil && phaseState?.phase != .finished)
         if screenAwake?.isIdleTimerDisabled != active { screenAwake?.isIdleTimerDisabled = active }
+        updateWorkoutSession()
+        scheduleTick()
+    }
+
+    /// Coordinator-owned tick just behind the next display/phase boundary;
+    /// independent of any view, so signals also fire in the background.
+    /// One pending tick at most: rescheduling replaces it, nil cancels.
+    private func scheduleTick() {
+        guard let ticker else { return }
+        guard let wait = timeUntilNextDisplayChange() else { ticker.cancel(); return }
+        // Small epsilon behind the boundary; bounds against busy loop or stalls.
+        ticker.schedule(after: min(max(wait + 0.015, 0.02), 1.05)) { [weak self] in self?.refresh() }
+    }
+
+    /// Countdown and confirmed running → session runs; paused → paused;
+    /// idle, finished or awaiting recovery confirmation → no session.
+    /// A paused session restored at launch starts no session until resumed.
+    private func updateWorkoutSession() {
+        guard let workoutKeeper else { return }
+        enum Desired { case none, running, paused }
+        let desired: Desired
+        if countdown != nil { desired = .running }
+        else if let session = currentSession, phaseState != nil, phaseState?.phase != .finished {
+            switch session.status {
+            case .running: desired = .running
+            case .paused: desired = .paused
+            case .requiresConfirmation: desired = .none
+            }
+        } else { desired = .none }
+
+        switch (keeperState, desired) {
+        case (.none, .running):
+            keeperState = .running
+            workoutKeeper.start { [weak self] in self?.workoutSessionUnavailable() }
+        case (.running, .paused): keeperState = .paused; workoutKeeper.pause()
+        case (.paused, .running): keeperState = .running; workoutKeeper.resume()
+        case (.running, .none), (.paused, .none), (.failed, .none):
+            keeperState = .none; workoutKeeper.end()
+        default: break
+        }
+    }
+
+    /// Denied, unsupported or failed: training continues in the foreground;
+    /// one subtle hint per app run, no retry until the workout ends.
+    private func workoutSessionUnavailable() {
+        guard keeperState == .running || keeperState == .paused else { return }
+        keeperState = .failed
+        guard !backgroundHintShown else { return }
+        backgroundHintShown = true
+        if errorMessage == nil { errorMessage = Self.backgroundUnavailableHint }
     }
 
     private func updateState() {
@@ -288,6 +367,8 @@ final class SessionCoordinator: ObservableObject {
         watchLink?.sendLiveSignal(WatchSignal(id: UUID(), sessionID: session.id, event: phaseState.phase,
                                              round: phaseState.round, cycle: phaseState.cycle, statusRevision: revision, sentAt: wallNow(), status: status))
     }
+
+    static let backgroundUnavailableHint = "Ohne Health-Freigabe läuft der Timer nur, solange die App geöffnet ist."
 
     enum ControlError: LocalizedError {
         case unavailable

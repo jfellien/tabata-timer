@@ -2,24 +2,30 @@ import AVFoundation
 import UIKit
 import TabataCore
 
-/// Foreground best-effort output. Ambient audio honours silent mode, volume,
-/// routing and interruptions; UIKit decides whether feedback is supported and
-/// permitted. No background audio mode, notification or HealthKit permission.
+/// Best-effort output. In the foreground ambient audio honours silent mode,
+/// volume, routing and interruptions; UIKit decides whether feedback is
+/// supported and permitted. In the background output only happens while a
+/// workout session keeps the app running (`isBackgroundAllowed`), then as
+/// mixable playback audio so it is audible on the lock screen.
 @MainActor
 final class PhoneSignalPlayer: PhoneSignalPlaying {
+    /// Set by the app: true while a workout session is active.
+    var isBackgroundAllowed: () -> Bool = { false }
+    private var isForeground: Bool { UIApplication.shared.applicationState == .active }
+    private var mayPlay: Bool { isForeground || isBackgroundAllowed() }
     private var audioPlayer: AVAudioPlayer?
     private let feedback = UINotificationFeedbackGenerator()
     private let tickFeedback = UIImpactFeedbackGenerator(style: .light)
 
     /// Countdown 3-2-1: short, bright beep with light haptic.
     func playCountdownTick(_ number: Int) {
-        guard UIApplication.shared.applicationState == .active else { return }
+        guard mayPlay else { return }
         tickFeedback.impactOccurred()
         playTone(frequency: 1_046, volume: 0.5, duration: 0.12) // C6, brighter than phase signals.
     }
 
     func play(_ event: Phase) {
-        guard UIApplication.shared.applicationState == .active else { return }
+        guard mayPlay else { return }
         feedback.notificationOccurred(event == .finished ? .success : .warning)
         let frequency: Double
         switch event {
@@ -33,7 +39,8 @@ final class PhoneSignalPlayer: PhoneSignalPlaying {
     private func playTone(frequency: Double, volume: Float, duration: Double) {
         do {
             let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.ambient, mode: .default, options: [.mixWithOthers])
+            // Ambient is silenced by locking; background signals need playback (mixed, never interrupting music).
+            try session.setCategory(isForeground ? .ambient : .playback, mode: .default, options: [.mixWithOthers])
             try session.setActive(true)
             let player = try AVAudioPlayer(data: Self.tone(frequency: frequency, duration: duration))
             player.volume = volume
@@ -69,6 +76,21 @@ final class PhoneSignalPlayer: PhoneSignalPlaying {
         }
         return data
     }
+}
+
+/// Coordinator tick on the main actor; one pending task, replaced on reschedule.
+@MainActor
+final class TaskTicker: CoordinatorTicking {
+    private var task: Task<Void, Never>?
+    func schedule(after delay: TimeInterval, _ action: @escaping @MainActor () -> Void) {
+        task?.cancel()
+        task = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(delay))
+            guard !Task.isCancelled else { return }
+            action()
+        }
+    }
+    func cancel() { task?.cancel(); task = nil }
 }
 
 /// Foreground-only: the system restores auto-lock when the app leaves the foreground.

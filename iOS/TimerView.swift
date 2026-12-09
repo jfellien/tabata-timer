@@ -49,26 +49,7 @@ struct TimerView: View {
         }
         .preferredColorScheme(.dark)
         .navigationBarTitleDisplayMode(.inline)
-        // An den Anzeigegrenzen ausgerichteter Takt (monotone Uhr des Coordinators):
-        // jede Zahl, auch die 0, steht eine volle Sekunde; Phasenwechsel ohne Verzug.
-        // Pausiert, beendet oder ohne Training läuft kein Takt.
-        .task(id: TickKey(countdown: countdown != nil, session: coordinator.currentSession?.id,
-                          status: coordinator.currentSession?.status, finished: phase == .finished)) {
-            while !Task.isCancelled, let wait = coordinator.timeUntilNextDisplayChange() {
-                // Kleines Epsilon hinter die Grenze; Unter-/Obergrenze gegen Busy-Loop bzw. Hänger.
-                let delay = min(max(wait + 0.015, 0.02), 1.05)
-                try? await Task.sleep(for: .seconds(delay))
-                if Task.isCancelled { break }
-                coordinator.refresh()
-            }
-        }
-    }
-
-    private struct TickKey: Equatable {
-        let countdown: Bool
-        let session: UUID?
-        let status: Session.Status?
-        let finished: Bool
+        // Der Takt gehört dem Coordinator (läuft auch im Hintergrund); die Ansicht zeigt nur an.
     }
 
     @ViewBuilder

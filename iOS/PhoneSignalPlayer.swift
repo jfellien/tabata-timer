@@ -40,36 +40,43 @@ final class PhoneSignalPlayer: PhoneSignalPlaying {
         playTone(frequency: frequency, volume: 0.6, duration: 0.2)
     }
 
-    /// Workout over: back to ambient and release the session (others may
-    /// resume), after the last tone has had time to play.
+    /// Workout over: stop the running output and release the session (others
+    /// may resume), after the last tone has had time to play.
     func workoutAudioEnded() {
         releaseTask?.cancel()
         releaseTask = Task { @MainActor [weak self] in
             try? await Task.sleep(for: .seconds(0.6))
             guard let self, !Task.isCancelled else { return }
             self.audioPlayer = nil
+            self.toneEngine.stop()
             let session = AVAudioSession.sharedInstance()
             try? session.setCategory(.ambient, mode: .default, options: [.mixWithOthers])
             try? session.setActive(false, options: .notifyOthersOnDeactivation)
+            audioLog.notice("workout audio released")
         }
     }
     private var releaseTask: Task<Void, Never>?
+    private let toneEngine = WorkoutToneEngine()
 
     private func playTone(frequency: Double, volume: Float, duration: Double) {
         releaseTask?.cancel(); releaseTask = nil
         let foreground = isForeground
+        // Während des Trainings läuft die Ausgabe durchgehend: Töne werden nur
+        // eingespeist, nie neu gestartet – das erlaubt iOS auch bei gesperrtem iPhone.
+        if toneEngine.isRunning || toneEngine.restartIfNeeded() {
+            toneEngine.play(frequency: frequency, volume: volume, duration: duration)
+            audioLog.notice("tone \(Int(frequency)) Hz via running output: foreground=\(foreground)")
+            return
+        }
         do {
             let session = AVAudioSession.sharedInstance()
-            // Playback (mixed, never interrupting music) während des gesamten Workouts,
-            // damit die Ausgabe nach dem Sperren nicht erst im Hintergrund aktiviert werden muss.
-            let category: AVAudioSession.Category = (foreground && !isBackgroundAllowed()) ? .ambient : .playback
-            try session.setCategory(category, mode: .default, options: [.mixWithOthers])
+            try session.setCategory(.ambient, mode: .default, options: [.mixWithOthers])
             try session.setActive(true)
             let player = try AVAudioPlayer(data: Self.tone(frequency: frequency, duration: duration))
             player.volume = volume
             audioPlayer = player
             let started = player.play()
-            audioLog.notice("tone \(Int(frequency)) Hz: foreground=\(foreground) category=\(category.rawValue) started=\(started)")
+            audioLog.notice("tone \(Int(frequency)) Hz: foreground=\(foreground) started=\(started)")
         } catch {
             // An unavailable route/interruption is not a timer failure. No retry.
             audioLog.error("tone \(Int(frequency)) Hz failed: foreground=\(foreground) error=\(String(describing: error))")
@@ -77,18 +84,11 @@ final class PhoneSignalPlayer: PhoneSignalPlaying {
         }
     }
 
-    /// Workout beginnt (App im Vordergrund): Ausgabe vorab als Playback aktivieren,
-    /// damit Töne auch bei gesperrtem iPhone möglich sind.
+    /// Workout beginnt (App im Vordergrund): durchgehende, unhörbare Ausgabe
+    /// starten, in die später die Töne eingespeist werden.
     func workoutAudioBegan() {
         releaseTask?.cancel(); releaseTask = nil
-        do {
-            let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
-            try session.setActive(true)
-            audioLog.notice("workout audio prepared: foreground=\(self.isForeground)")
-        } catch {
-            audioLog.error("workout audio prepare failed: \(String(describing: error))")
-        }
+        toneEngine.start()
     }
 
     /// Short PCM WAV in memory avoids undocumented system-sound identifiers.

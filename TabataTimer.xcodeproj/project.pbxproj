@@ -31,6 +31,7 @@
 		000000000000000000000116 /* Tests/LiveWatchCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000216 /* Tests/LiveWatchCoordinatorTests.swift */; };
 		000000000000000000000117 /* DeviceShared/WatchConnectivityBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000217 /* DeviceShared/WatchConnectivityBridge.swift */; };
 		000000000000000000000118 /* iOS/PhoneSignalPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000218 /* iOS/PhoneSignalPlayer.swift */; };
+		AA0000000000000000000E01 /* iOS/WorkoutToneEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000E02 /* iOS/WorkoutToneEngine.swift */; };
 		000000000000000000000901 /* iOS/WorkoutSessionKeeper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000911 /* iOS/WorkoutSessionKeeper.swift */; };
 		000000000000000000000902 /* Tests/BackgroundSessionCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000912 /* Tests/BackgroundSessionCoordinatorTests.swift */; };
 		000000000000000000000A01 /* Tests/LiveActivityCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000A11 /* Tests/LiveActivityCoordinatorTests.swift */; };
@@ -145,6 +146,7 @@
 		000000000000000000000216 /* Tests/LiveWatchCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/LiveWatchCoordinatorTests.swift; sourceTree = "<group>"; };
 		000000000000000000000217 /* DeviceShared/WatchConnectivityBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceShared/WatchConnectivityBridge.swift; sourceTree = "<group>"; };
 		000000000000000000000218 /* iOS/PhoneSignalPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOS/PhoneSignalPlayer.swift; sourceTree = "<group>"; };
+		AA0000000000000000000E02 /* iOS/WorkoutToneEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOS/WorkoutToneEngine.swift; sourceTree = "<group>"; };
 		000000000000000000000911 /* iOS/WorkoutSessionKeeper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOS/WorkoutSessionKeeper.swift; sourceTree = "<group>"; };
 		000000000000000000000912 /* Tests/BackgroundSessionCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/BackgroundSessionCoordinatorTests.swift; sourceTree = "<group>"; };
 		000000000000000000000A11 /* Tests/LiveActivityCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/LiveActivityCoordinatorTests.swift; sourceTree = "<group>"; };
@@ -243,6 +245,7 @@
 				000000000000000000000213 /* Tests/WatchCoordinatorTests.swift */,
 				000000000000000000000217 /* DeviceShared/WatchConnectivityBridge.swift */,
 				000000000000000000000218 /* iOS/PhoneSignalPlayer.swift */,
+				AA0000000000000000000E02 /* iOS/WorkoutToneEngine.swift */,
 				000000000000000000000911 /* iOS/WorkoutSessionKeeper.swift */,
 				000000000000000000000912 /* Tests/BackgroundSessionCoordinatorTests.swift */,
 				000000000000000000000A11 /* Tests/LiveActivityCoordinatorTests.swift */,
@@ -510,6 +513,7 @@
 				000000000000000000000110 /* DeviceShared/SessionCoordinator.swift in Sources */,
 				000000000000000000000117 /* DeviceShared/WatchConnectivityBridge.swift in Sources */,
 				000000000000000000000118 /* iOS/PhoneSignalPlayer.swift in Sources */,
+				AA0000000000000000000E01 /* iOS/WorkoutToneEngine.swift in Sources */,
 				000000000000000000000901 /* iOS/WorkoutSessionKeeper.swift in Sources */,
 				000000000000000000000B04 /* iOS/LiveActivityController.swift in Sources */,
 				000000000000000000000B01 /* LiveActivity/TabataActivityAttributes.swift in Sources */,

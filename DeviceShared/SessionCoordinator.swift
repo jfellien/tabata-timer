@@ -8,11 +8,14 @@ protocol PhoneSignalPlaying: AnyObject {
     /// Short bright beep for the 3-2-1 start countdown.
     func playCountdownTick(_ number: Int)
     func workoutAudioEnded()
+    /// Workout becomes active (app in foreground): prepare background-capable audio.
+    func workoutAudioBegan()
 }
 
 extension PhoneSignalPlaying {
     func playCountdownTick(_ number: Int) {}
     func workoutAudioEnded() {}
+    func workoutAudioBegan() {}
 }
 
 /// Keeps the display awake while a workout is active (foreground only).
@@ -362,6 +365,7 @@ final class SessionCoordinator: ObservableObject {
         let active = countdown != nil || (currentSession != nil && phaseState?.phase != .finished)
         if screenAwake?.isIdleTimerDisabled != active { screenAwake?.isIdleTimerDisabled = active }
         if wasWorkoutActive, !active { signalPlayer?.workoutAudioEnded() }
+        if !wasWorkoutActive, active { signalPlayer?.workoutAudioBegan() }
         wasWorkoutActive = active
         updateWorkoutSession()
         updateLiveActivity()

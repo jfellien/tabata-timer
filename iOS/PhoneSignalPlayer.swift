@@ -1,6 +1,10 @@
 import AVFoundation
 import UIKit
+import os
 import TabataCore
+
+/// Diagnose für den Sperrbildschirm-Ton (in Xcode-Konsole sichtbar, Kategorie "audio").
+private let audioLog = Logger(subsystem: "com.devcrowd.TabataTimer", category: "audio")
 
 /// Best-effort output. In the foreground ambient audio honours silent mode,
 /// volume, routing and interruptions; UIKit decides whether feedback is
@@ -19,13 +23,13 @@ final class PhoneSignalPlayer: PhoneSignalPlaying {
 
     /// Countdown 3-2-1: short, bright beep with light haptic.
     func playCountdownTick(_ number: Int) {
-        guard mayPlay else { return }
+        guard mayPlay else { audioLog.notice("tick \(number) skipped: foreground=\(self.isForeground) background=\(self.isBackgroundAllowed())"); return }
         tickFeedback.impactOccurred()
         playTone(frequency: 1_046, volume: 0.5, duration: 0.12) // C6, brighter than phase signals.
     }
 
     func play(_ event: Phase) {
-        guard mayPlay else { return }
+        guard mayPlay else { audioLog.notice("signal \(String(describing: event)) skipped: foreground=\(self.isForeground) background=\(self.isBackgroundAllowed())"); return }
         feedback.notificationOccurred(event == .finished ? .success : .warning)
         let frequency: Double
         switch event {
@@ -53,18 +57,37 @@ final class PhoneSignalPlayer: PhoneSignalPlaying {
 
     private func playTone(frequency: Double, volume: Float, duration: Double) {
         releaseTask?.cancel(); releaseTask = nil
+        let foreground = isForeground
         do {
             let session = AVAudioSession.sharedInstance()
-            // Ambient is silenced by locking; background signals need playback (mixed, never interrupting music).
-            try session.setCategory(isForeground ? .ambient : .playback, mode: .default, options: [.mixWithOthers])
+            // Playback (mixed, never interrupting music) während des gesamten Workouts,
+            // damit die Ausgabe nach dem Sperren nicht erst im Hintergrund aktiviert werden muss.
+            let category: AVAudioSession.Category = (foreground && !isBackgroundAllowed()) ? .ambient : .playback
+            try session.setCategory(category, mode: .default, options: [.mixWithOthers])
             try session.setActive(true)
             let player = try AVAudioPlayer(data: Self.tone(frequency: frequency, duration: duration))
             player.volume = volume
             audioPlayer = player
-            player.play()
+            let started = player.play()
+            audioLog.notice("tone \(Int(frequency)) Hz: foreground=\(foreground) category=\(category.rawValue) started=\(started)")
         } catch {
             // An unavailable route/interruption is not a timer failure. No retry.
+            audioLog.error("tone \(Int(frequency)) Hz failed: foreground=\(foreground) error=\(String(describing: error))")
             audioPlayer = nil
+        }
+    }
+
+    /// Workout beginnt (App im Vordergrund): Ausgabe vorab als Playback aktivieren,
+    /// damit Töne auch bei gesperrtem iPhone möglich sind.
+    func workoutAudioBegan() {
+        releaseTask?.cancel(); releaseTask = nil
+        do {
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+            try session.setActive(true)
+            audioLog.notice("workout audio prepared: foreground=\(self.isForeground)")
+        } catch {
+            audioLog.error("workout audio prepare failed: \(String(describing: error))")
         }
     }
 

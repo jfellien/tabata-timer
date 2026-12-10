@@ -38,7 +38,6 @@ struct TabataTimerApp: App {
         let coordinator = SessionCoordinator(persistence: persistence, watchLink: bridge, signalPlayer: player,
                                              screenAwake: ApplicationScreenAwake(),
                                              workoutKeeper: workoutKeeper, ticker: TaskTicker(),
-                                             preparationTimer: TaskTicker(),
                                              liveActivity: LiveActivityController())
         #if DEBUG
         uiTestKeeper?.coordinator = coordinator

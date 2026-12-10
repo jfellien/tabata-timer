@@ -11,19 +11,18 @@ final class BackgroundSessionCoordinatorTests: XCTestCase {
     private var link: TickLink!
     private var keeper: FakeKeeper!
     private var ticker: FakeTicker!
-    private var prepTimer: FakeTicker!
     private var deferred: [@MainActor () -> Void] = []
 
     override func setUp() async throws {
         now = 0
         file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        player = TickPlayer(); link = TickLink(); keeper = FakeKeeper(); ticker = FakeTicker(); prepTimer = FakeTicker(); deferred = []
+        player = TickPlayer(); link = TickLink(); keeper = FakeKeeper(); ticker = FakeTicker(); deferred = []
     }
 
     private func make() -> SessionCoordinator {
         SessionCoordinator(persistence: SessionPersistence(url: file), now: { [unowned self] in now },
                            watchLink: link, signalPlayer: player, wallNow: { 100 },
-                           workoutKeeper: keeper, ticker: ticker, preparationTimer: prepTimer,
+                           workoutKeeper: keeper, ticker: ticker,
                            deferMessage: { [unowned self] in deferred.append($0) })
     }
     private func workout() throws -> Workout {
@@ -243,35 +242,51 @@ final class BackgroundSessionCoordinatorTests: XCTestCase {
         XCTAssertEqual(keeper.calls, [.prepare, .start, .end])
     }
 
-    // MARK: Preparation time limit (N2)
+    // MARK: Preparation without time limit (device finding: the Health sheet
+    // keeps the app active, so any limit closed the dialog under the user)
 
-    func testPreparationTimeoutStartsCountdownWithoutSession() throws {
-        keeper.defersPrepare = true
-        let c = make()
-        try c.startCountdown(workout: workout())
-        XCTAssertEqual(prepTimer.pending, SessionCoordinator.preparationTimeout)
-        prepTimer.fire()
-        XCTAssertFalse(c.isPreparingStart)
-        XCTAssertEqual(c.countdownRemaining, 3)
-        XCTAssertEqual(c.errorMessage, SessionCoordinator.unavailableHint)
-        XCTAssertEqual(keeper.calls, [.prepare], "No session after timeout")
-        keeper.answer(nil) // Late answer is ignored.
-        XCTAssertEqual(keeper.calls, [.prepare])
-        XCTAssertEqual(player.ticks, [3])
+    /// Lets 60 s pass: the scheduled tick fires, the app stays active.
+    private func letTimePass(_ c: SessionCoordinator) {
+        now += 60
+        if ticker.pending != nil { ticker.fire() }
+        c.refresh()
     }
 
-    func testDialogPausesTimeoutAndForegroundRearmsShortLimit() throws {
+    func testPreparationWaitsForAnswerWithoutTimeLimit() throws {
         keeper.defersPrepare = true
         let c = make()
         try c.startCountdown(workout: workout())
-        c.appActivityChanged(isActive: false) // Health sheet is shown.
-        XCTAssertNil(prepTimer.pending, "No timeout while the dialog is open")
-        c.appActivityChanged(isActive: true)
-        XCTAssertEqual(prepTimer.pending, SessionCoordinator.preparationGraceAfterForeground)
+        c.appActivityChanged(isActive: true) // Device: sheet open, app still active.
+        letTimePass(c)
+        XCTAssertTrue(c.isPreparingStart, "Still waiting for Health")
+        XCTAssertNil(c.countdownRemaining, "No countdown without an answer")
+        XCTAssertNil(c.errorMessage)
+        XCTAssertEqual(player.ticks, [])
+        XCTAssertEqual(keeper.calls, [.prepare])
+    }
+
+    func testLateAnswerAfterLongWaitStartsCountdown() throws {
+        keeper.defersPrepare = true
+        let c = make()
+        try c.startCountdown(workout: workout())
+        letTimePass(c); letTimePass(c)
         keeper.answer(nil)
-        XCTAssertNil(prepTimer.pending, "Answer cancels the limit")
+        XCTAssertFalse(c.isPreparingStart)
         XCTAssertEqual(c.countdownRemaining, 3)
+        XCTAssertEqual(player.ticks, [3])
         XCTAssertEqual(keeper.calls, [.prepare, .start])
+        XCTAssertNil(c.errorMessage)
+    }
+
+    func testLateDenialAfterLongWaitStartsCountdownWithHint() throws {
+        keeper.defersPrepare = true
+        let c = make()
+        try c.startCountdown(workout: workout())
+        letTimePass(c)
+        keeper.answer(.denied)
+        XCTAssertEqual(c.countdownRemaining, 3)
+        XCTAssertEqual(c.errorMessage, SessionCoordinator.deniedHint)
+        XCTAssertEqual(keeper.calls, [.prepare])
     }
 
     func testCountdownWaitsUntilAppIsActiveAgain() throws {
@@ -283,13 +298,11 @@ final class BackgroundSessionCoordinatorTests: XCTestCase {
         XCTAssertNil(c.countdownRemaining, "No countdown while inactive")
         XCTAssertEqual(player.ticks, [])
         XCTAssertTrue(c.isPreparingStart)
-        XCTAssertNil(prepTimer.pending)
         c.appActivityChanged(isActive: true)
         XCTAssertFalse(c.isPreparingStart)
         XCTAssertEqual(c.countdownRemaining, 3)
         XCTAssertEqual(player.ticks, [3])
         XCTAssertEqual(keeper.calls, [.prepare, .start])
-        XCTAssertNil(prepTimer.pending)
     }
 
     func testDeniedAnswerWhileInactiveAlsoWaitsForActive() throws {
@@ -304,19 +317,15 @@ final class BackgroundSessionCoordinatorTests: XCTestCase {
         XCTAssertEqual(keeper.calls, [.prepare])
     }
 
-    func testActivityChangesWithoutPreparationArmNothing() {
-        let c = make()
-        c.appActivityChanged(isActive: false)
-        c.appActivityChanged(isActive: true)
-        XCTAssertNil(prepTimer.pending)
-    }
-
-    func testCancelWhilePreparingCancelsTimeout() throws {
+    func testActivityChangesWithoutAnswerStartNothing() throws {
         keeper.defersPrepare = true
         let c = make()
         try c.startCountdown(workout: workout())
-        c.cancelCountdown()
-        XCTAssertNil(prepTimer.pending)
+        c.appActivityChanged(isActive: false)
+        c.appActivityChanged(isActive: true)
+        letTimePass(c)
+        XCTAssertTrue(c.isPreparingStart)
+        XCTAssertNil(c.countdownRemaining)
     }
 
     // MARK: Dismissing messages (N1)

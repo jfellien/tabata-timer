@@ -117,7 +117,6 @@ final class SessionCoordinator: ObservableObject {
     /// Identifies the current start preparation; cancelled ones are ignored.
     private var preparationToken = 0
     private var preparingWorkout: Workout?
-    private let preparationTimer: CoordinatorTicking?
     /// Answer of this run's preparation: no session start without permission.
     private var runUnavailable: WorkoutUnavailableReason?
     private var wasWorkoutActive = false
@@ -156,7 +155,6 @@ final class SessionCoordinator: ObservableObject {
          wallNow: @escaping () -> TimeInterval = { Date().timeIntervalSince1970 },
          screenAwake: ScreenAwakeControlling? = nil,
          workoutKeeper: WorkoutSessionKeeping? = nil, ticker: CoordinatorTicking? = nil,
-         preparationTimer: CoordinatorTicking? = nil,
          deferMessage: ((@escaping @MainActor () -> Void) -> Void)? = nil,
          liveActivity: LiveActivityPresenting? = nil) {
         self.persistence = persistence
@@ -164,7 +162,6 @@ final class SessionCoordinator: ObservableObject {
         self.screenAwake = screenAwake
         self.workoutKeeper = workoutKeeper
         self.ticker = ticker
-        self.preparationTimer = preparationTimer
         // After the dismissed alert's animation: an alert presented while the
         // previous one is still disappearing is dropped by the system.
         self.deferMessage = deferMessage ?? { action in
@@ -207,7 +204,6 @@ final class SessionCoordinator: ObservableObject {
         let token = preparationToken
         isPreparingStart = true
         preparingWorkout = workout
-        armPreparationTimer(Self.preparationTimeout)
         workoutKeeper.prepare { [weak self] reason in self?.finishPreparation(token, reason) }
     }
 
@@ -223,7 +219,7 @@ final class SessionCoordinator: ObservableObject {
     func cancelCountdown() {
         if isPreparingStart {
             isPreparingStart = false; preparingWorkout = nil; answerAwaitingActive = nil
-            preparationToken += 1; preparationTimer?.cancel()
+            preparationToken += 1
         }
         guard countdown != nil else { return }
         countdown = nil
@@ -566,21 +562,14 @@ final class SessionCoordinator: ObservableObject {
                                              round: phaseState.round, cycle: phaseState.cycle, statusRevision: revision, sentAt: wallNow(), status: status))
     }
 
-    /// Upper limit for the permission answer while the app stays active.
-    static let preparationTimeout: TimeInterval = 10
-    /// After the Health sheet closed (app active again) without an answer.
-    static let preparationGraceAfterForeground: TimeInterval = 2
-
-    /// While the Health sheet is shown the app is inactive: the limit pauses,
-    /// so the countdown never starts underneath the dialog.
-    /// The countdown also begins only while active, so its first beep is not
+    /// No time limit for the Health answer: on the device the app stays active
+    /// while the sheet is open, so any limit started the countdown underneath
+    /// the dialog. The countdown also begins only while active, so its first beep is not
     /// muted by a sheet that is still sliding away.
     func appActivityChanged(isActive: Bool) {
         isAppActive = isActive
         guard isPreparingStart else { return }
-        if !isActive { preparationTimer?.cancel(); return }
-        if let answer = answerAwaitingActive { completePreparation(answer) }
-        else { armPreparationTimer(Self.preparationGraceAfterForeground) }
+        if isActive, let answer = answerAwaitingActive { completePreparation(answer) }
     }
     private var isAppActive = true
     /// Answer received while inactive (outer optional: answered at all).
@@ -593,15 +582,10 @@ final class SessionCoordinator: ObservableObject {
         errorMessage = nil
     }
 
-    private func armPreparationTimer(_ delay: TimeInterval) {
-        let token = preparationToken
-        preparationTimer?.schedule(after: delay) { [weak self] in self?.finishPreparation(token, .failed) }
-    }
-
-    /// First of answer or time limit wins; any outcome starts the countdown.
+    /// The answer, however late, starts the countdown (denial/error without
+    /// a session); answers of cancelled preparations are ignored.
     private func finishPreparation(_ token: Int, _ reason: WorkoutUnavailableReason?) {
         guard token == preparationToken, isPreparingStart, answerAwaitingActive == nil else { return }
-        preparationTimer?.cancel()
         guard isAppActive else { answerAwaitingActive = .some(reason); return }
         completePreparation(reason)
     }
@@ -609,7 +593,6 @@ final class SessionCoordinator: ObservableObject {
     private func completePreparation(_ reason: WorkoutUnavailableReason?) {
         guard let workout = preparingWorkout else { return }
         preparationToken += 1
-        preparationTimer?.cancel()
         answerAwaitingActive = nil
         isPreparingStart = false
         preparingWorkout = nil

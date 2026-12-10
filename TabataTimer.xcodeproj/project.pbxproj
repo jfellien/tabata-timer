@@ -33,12 +33,20 @@
 		000000000000000000000118 /* iOS/PhoneSignalPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000218 /* iOS/PhoneSignalPlayer.swift */; };
 		000000000000000000000901 /* iOS/WorkoutSessionKeeper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000911 /* iOS/WorkoutSessionKeeper.swift */; };
 		000000000000000000000902 /* Tests/BackgroundSessionCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000912 /* Tests/BackgroundSessionCoordinatorTests.swift */; };
+		000000000000000000000A01 /* Tests/LiveActivityCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000A11 /* Tests/LiveActivityCoordinatorTests.swift */; };
 		000000000000000000000119 /* DeviceShared/WatchConnectivityBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000217 /* DeviceShared/WatchConnectivityBridge.swift */; };
 		00000000000000000000011B /* Tests/DurationInputTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000021B /* Tests/DurationInputTests.swift */; };
 		00000000000000000000011A /* iOS/DurationInput.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000021A /* iOS/DurationInput.swift */; };
 		00000000000000000000011C /* iOS/Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000021C /* iOS/Assets.xcassets */; };
 		00000000000000000000011D /* iOS/Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000021C /* iOS/Assets.xcassets */; };
 		00000000000000000000011E /* iOS/LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000021E /* iOS/LaunchScreen.storyboard */; };
+		000000000000000000000B01 /* LiveActivity/TabataActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000B11 /* LiveActivity/TabataActivityAttributes.swift */; };
+		000000000000000000000B02 /* LiveActivity/TabataActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000B11 /* LiveActivity/TabataActivityAttributes.swift */; };
+		000000000000000000000B03 /* LiveActivity/TabataLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000B12 /* LiveActivity/TabataLiveActivity.swift */; };
+		000000000000000000000B04 /* iOS/LiveActivityController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000B14 /* iOS/LiveActivityController.swift */; };
+		000000000000000000000B06 /* iOS/Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000002F0 /* iOS/Theme.swift */; };
+		000000000000000000000B07 /* TabataTimerLiveActivity.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 000000000000000000000B05 /* TabataTimerLiveActivity.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		000000000000000000000B08 /* TabataCore in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000000000605 /* TabataCore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -77,6 +85,13 @@
 			remoteGlobalIDString = 000000000000000000000011;
 			remoteInfo = "TabataTimer Watch App";
 		};
+		000000000000000000000306 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 000000000000000000000016;
+			remoteInfo = TabataTimerLiveActivity;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -89,6 +104,17 @@
 				000000000000000000000109 /* TabataTimer Watch App.app in Embed Watch Content */,
 			);
 			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000402 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				000000000000000000000B07 /* TabataTimerLiveActivity.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -121,12 +147,18 @@
 		000000000000000000000218 /* iOS/PhoneSignalPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOS/PhoneSignalPlayer.swift; sourceTree = "<group>"; };
 		000000000000000000000911 /* iOS/WorkoutSessionKeeper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOS/WorkoutSessionKeeper.swift; sourceTree = "<group>"; };
 		000000000000000000000912 /* Tests/BackgroundSessionCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/BackgroundSessionCoordinatorTests.swift; sourceTree = "<group>"; };
+		000000000000000000000A11 /* Tests/LiveActivityCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/LiveActivityCoordinatorTests.swift; sourceTree = "<group>"; };
 		000000000000000000000913 /* iOS/TabataTimer.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = iOS/TabataTimer.entitlements; sourceTree = "<group>"; };
 		000000000000000000000914 /* iOS/Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = iOS/Info.plist; sourceTree = "<group>"; };
 		00000000000000000000021B /* Tests/DurationInputTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/DurationInputTests.swift; sourceTree = "<group>"; };
 		00000000000000000000021A /* iOS/DurationInput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOS/DurationInput.swift; sourceTree = "<group>"; };
 		00000000000000000000021C /* iOS/Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = iOS/Assets.xcassets; sourceTree = "<group>"; };
 		00000000000000000000021E /* iOS/LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = iOS/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		000000000000000000000B05 /* TabataTimerLiveActivity.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TabataTimerLiveActivity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000B11 /* LiveActivity/TabataActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivity/TabataActivityAttributes.swift; sourceTree = "<group>"; };
+		000000000000000000000B12 /* LiveActivity/TabataLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivity/TabataLiveActivity.swift; sourceTree = "<group>"; };
+		000000000000000000000B13 /* LiveActivity/Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = LiveActivity/Info.plist; sourceTree = "<group>"; };
+		000000000000000000000B14 /* iOS/LiveActivityController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOS/LiveActivityController.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -176,6 +208,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		000000000000000000000417 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000B08 /* TabataCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -205,10 +245,15 @@
 				000000000000000000000218 /* iOS/PhoneSignalPlayer.swift */,
 				000000000000000000000911 /* iOS/WorkoutSessionKeeper.swift */,
 				000000000000000000000912 /* Tests/BackgroundSessionCoordinatorTests.swift */,
+				000000000000000000000A11 /* Tests/LiveActivityCoordinatorTests.swift */,
 				000000000000000000000913 /* iOS/TabataTimer.entitlements */,
 				000000000000000000000914 /* iOS/Info.plist */,
 				000000000000000000000216 /* Tests/LiveWatchCoordinatorTests.swift */,
 				00000000000000000000021B /* Tests/DurationInputTests.swift */,
+				000000000000000000000B14 /* iOS/LiveActivityController.swift */,
+				000000000000000000000B11 /* LiveActivity/TabataActivityAttributes.swift */,
+				000000000000000000000B12 /* LiveActivity/TabataLiveActivity.swift */,
+				000000000000000000000B13 /* LiveActivity/Info.plist */,
 				000000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -222,6 +267,7 @@
 				000000000000000000000208 /* TabataTimer Watch AppTests.xctest */,
 				000000000000000000000214 /* TabataTimerUITests.xctest */,
 				000000000000000000000215 /* TabataTimerWatchUITests.xctest */,
+				000000000000000000000B05 /* TabataTimerLiveActivity.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -237,11 +283,13 @@
 				000000000000000000000411 /* Frameworks */,
 				000000000000000000000431 /* Resources */,
 				000000000000000000000401 /* Embed Watch Content */,
+				000000000000000000000402 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				000000000000000000000501 /* PBXTargetDependency */,
+				000000000000000000000506 /* PBXTargetDependency */,
 			);
 			name = TabataTimer;
 			packageProductDependencies = (
@@ -345,6 +393,25 @@
 			productReference = 000000000000000000000215 /* TabataTimerWatchUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		000000000000000000000016 /* TabataTimerLiveActivity */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000000000000717 /* Build configuration list for PBXNativeTarget "TabataTimerLiveActivity" */;
+			buildPhases = (
+				000000000000000000000427 /* Sources */,
+				000000000000000000000417 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TabataTimerLiveActivity;
+			packageProductDependencies = (
+				000000000000000000000605 /* TabataCore */,
+			);
+			productName = TabataTimerLiveActivity;
+			productReference = 000000000000000000000B05 /* TabataTimerLiveActivity.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -376,6 +443,9 @@
 						CreatedOnToolsVersion = 27.2;
 						TestTargetID = 000000000000000000000011;
 					};
+					000000000000000000000016 = {
+						CreatedOnToolsVersion = 27.2;
+					};
 				};
 			};
 			buildConfigurationList = 000000000000000000000710 /* Build configuration list for PBXProject "TabataTimer" */;
@@ -400,6 +470,7 @@
 				000000000000000000000013 /* TabataTimer Watch AppTests */,
 				000000000000000000000014 /* TabataTimerUITests */,
 				000000000000000000000015 /* TabataTimerWatchUITests */,
+				000000000000000000000016 /* TabataTimerLiveActivity */,
 			);
 		};
 /* End PBXProject section */
@@ -440,6 +511,8 @@
 				000000000000000000000117 /* DeviceShared/WatchConnectivityBridge.swift in Sources */,
 				000000000000000000000118 /* iOS/PhoneSignalPlayer.swift in Sources */,
 				000000000000000000000901 /* iOS/WorkoutSessionKeeper.swift in Sources */,
+				000000000000000000000B04 /* iOS/LiveActivityController.swift in Sources */,
+				000000000000000000000B01 /* LiveActivity/TabataActivityAttributes.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -462,6 +535,7 @@
 				00000000000000000000010A /* Tests/SessionCoordinatorTests.swift in Sources */,
 				0000000000000000000001E7 /* Tests/CountdownCoordinatorTests.swift in Sources */,
 				000000000000000000000902 /* Tests/BackgroundSessionCoordinatorTests.swift in Sources */,
+				000000000000000000000A01 /* Tests/LiveActivityCoordinatorTests.swift in Sources */,
 				000000000000000000000116 /* Tests/LiveWatchCoordinatorTests.swift in Sources */,
 				00000000000000000000011B /* Tests/DurationInputTests.swift in Sources */,
 			);
@@ -488,6 +562,16 @@
 			buildActionMask = 2147483647;
 			files = (
 				000000000000000000000113 /* Tests/WatchUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000427 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000B02 /* LiveActivity/TabataActivityAttributes.swift in Sources */,
+				000000000000000000000B03 /* LiveActivity/TabataLiveActivity.swift in Sources */,
+				000000000000000000000B06 /* iOS/Theme.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -519,6 +603,11 @@
 			target = 000000000000000000000011 /* TabataTimer Watch App */;
 			targetProxy = 000000000000000000000305 /* PBXContainerItemProxy */;
 		};
+		000000000000000000000506 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 000000000000000000000016 /* TabataTimerLiveActivity */;
+			targetProxy = 000000000000000000000306 /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
@@ -526,6 +615,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 1.0;
 				ONLY_ACTIVE_ARCH = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -537,6 +628,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 1.0;
 				SWIFT_VERSION = 5.0;
 			};
 			name = Release;
@@ -751,6 +844,55 @@
 			};
 			name = Release;
 		};
+		00000000000000000000072F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = DJQ4X92P84;
+				ENABLE_TESTABILITY = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = LiveActivity/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Tabata Timer";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.devcrowd.TabataTimer.LiveActivity;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		000000000000000000000730 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = DJQ4X92P84;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = LiveActivity/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Tabata Timer";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.devcrowd.TabataTimer.LiveActivity;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -817,6 +959,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		000000000000000000000717 /* Build configuration list for PBXNativeTarget "TabataTimerLiveActivity" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				00000000000000000000072F /* Debug */,
+				000000000000000000000730 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -843,6 +994,11 @@
 			productName = TabataCore;
 		};
 		000000000000000000000604 /* TabataCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 000000000000000000000600 /* XCLocalSwiftPackageReference "Shared" */;
+			productName = TabataCore;
+		};
+		000000000000000000000605 /* TabataCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 000000000000000000000600 /* XCLocalSwiftPackageReference "Shared" */;
 			productName = TabataCore;

@@ -43,6 +43,35 @@ protocol CoordinatorTicking: AnyObject {
     func cancel()
 }
 
+/// What the Live Activity shows. Changes only at observed transitions
+/// (countdown, phase, round, cycle, pause/resume); the system counts the
+/// remaining time down from `interval` on its own.
+struct LiveActivityContent: Equatable {
+    enum Stage: Equatable { case countdown, phase(Phase) }
+    let workoutName: String
+    let rounds: Int
+    let cycles: Int
+    let stage: Stage
+    let round: Int
+    let cycle: Int
+    /// Wall-clock start and end of the running countdown or phase; nil while paused or finished.
+    let interval: ClosedRange<Date>?
+    /// Frozen display value while paused.
+    let pausedSeconds: Int?
+}
+
+/// Lock screen / Dynamic Island. Unavailable or disabled Live Activities are
+/// ignored silently by the implementation.
+@MainActor
+protocol LiveActivityPresenting: AnyObject {
+    /// Ends activities left over from an earlier app run.
+    func endStale()
+    func start(_ content: LiveActivityContent)
+    func update(_ content: LiveActivityContent)
+    /// `final` nil: remove immediately; otherwise show it, then remove after `dismissAfter`.
+    func end(_ final: LiveActivityContent?, dismissAfter: TimeInterval)
+}
+
 /// The iPhone owns the monotonic timer. Adapters receive observations only;
 /// transport failures never become timer-control or persistence errors.
 @MainActor
@@ -75,6 +104,9 @@ final class SessionCoordinator: ObservableObject {
     private var countdown: (workout: Workout, end: TimeInterval)?
     private let screenAwake: ScreenAwakeControlling?
     private let workoutKeeper: WorkoutSessionKeeping?
+    private let liveActivity: LiveActivityPresenting?
+    /// Shown for a moment after the workout is done, then removed by the system.
+    static let liveActivityDoneDelay: TimeInterval = 4
     private let ticker: CoordinatorTicking?
     /// skipped: no session started this run (permission denied/unsupported).
     private enum KeeperState { case none, running, paused, failed, skipped }
@@ -124,8 +156,10 @@ final class SessionCoordinator: ObservableObject {
          screenAwake: ScreenAwakeControlling? = nil,
          workoutKeeper: WorkoutSessionKeeping? = nil, ticker: CoordinatorTicking? = nil,
          preparationTimer: CoordinatorTicking? = nil,
-         deferMessage: ((@escaping @MainActor () -> Void) -> Void)? = nil) {
+         deferMessage: ((@escaping @MainActor () -> Void) -> Void)? = nil,
+         liveActivity: LiveActivityPresenting? = nil) {
         self.persistence = persistence
+        self.liveActivity = liveActivity
         self.screenAwake = screenAwake
         self.workoutKeeper = workoutKeeper
         self.ticker = ticker
@@ -151,6 +185,8 @@ final class SessionCoordinator: ObservableObject {
         #else
         self.now = now ?? { clock.now() }
         #endif
+        // Before anything is shown: a previous run may have left one behind.
+        liveActivity?.endStale()
         do { currentSession = try persistence.load(); updateState() }
         catch { loadFailed = true; errorMessage = "Sitzung konnte nicht geladen werden: \(error.localizedDescription)" }
     }
@@ -331,7 +367,76 @@ final class SessionCoordinator: ObservableObject {
         if wasWorkoutActive, !active { signalPlayer?.workoutAudioEnded() }
         wasWorkoutActive = active
         updateWorkoutSession()
+        updateLiveActivity()
         scheduleTick()
+    }
+
+    /// Identity of what the Live Activity shows; only a change triggers an
+    /// update, never the passing seconds.
+    private struct LiveActivityKey: Equatable {
+        let stage: LiveActivityContent.Stage; let round: Int; let cycle: Int; let paused: Bool
+    }
+    private enum LiveActivityState: Equatable { case none, shown(LiveActivityKey), done }
+    private var liveActivityState: LiveActivityState = .none
+
+    /// Countdown → start; phase/round/cycle/pause changes → update; finished →
+    /// "Geschafft", removed after a moment; stop, cancel, start failure or a
+    /// recovery question → removed at once.
+    private func updateLiveActivity() {
+        guard let liveActivity else { return }
+        guard let (key, content) = liveActivityContent() else {
+            if case .shown = liveActivityState { liveActivity.end(nil, dismissAfter: 0) }
+            liveActivityState = .none
+            return
+        }
+        if key.stage == .phase(.finished) {
+            if case .shown = liveActivityState { liveActivity.end(content, dismissAfter: Self.liveActivityDoneDelay) }
+            liveActivityState = .done
+            return
+        }
+        switch liveActivityState {
+        case .shown(key): return
+        case .shown: liveActivity.update(content)
+        case .none, .done: liveActivity.start(content)
+        }
+        liveActivityState = .shown(key)
+    }
+
+    private func liveActivityContent() -> (LiveActivityKey, LiveActivityContent)? {
+        let wall = wallNow()
+        func content(_ workout: Workout, _ key: LiveActivityKey, interval: ClosedRange<Date>?, paused: Int?) -> (LiveActivityKey, LiveActivityContent) {
+            (key, LiveActivityContent(workoutName: workout.name, rounds: workout.rounds, cycles: workout.cycles,
+                                      stage: key.stage, round: key.round, cycle: key.cycle,
+                                      interval: interval, pausedSeconds: paused))
+        }
+        if let countdown {
+            let left = max(0, countdown.end - now())
+            let end = Date(timeIntervalSince1970: wall + left)
+            let start = end.addingTimeInterval(-TimeInterval(Self.countdownSeconds))
+            return content(countdown.workout, LiveActivityKey(stage: .countdown, round: 1, cycle: 1, paused: false),
+                           interval: start...end, paused: nil)
+        }
+        guard let session = currentSession, session.status != .requiresConfirmation,
+              let state = phaseState else { return nil }
+        let workout = session.workout
+        let paused = session.status == .paused
+        let key = LiveActivityKey(stage: .phase(state.phase), round: state.round, cycle: state.cycle,
+                                  paused: paused && state.phase != .finished)
+        if state.phase == .finished || paused {
+            return content(workout, key, interval: nil, paused: state.phase == .finished ? nil : state.displayRemainingSeconds)
+        }
+        guard let elapsed = try? session.snapshot(at: now()).elapsed else { return nil }
+        // Phase end on the elapsed axis: whole seconds as in the timeline.
+        let left = max(0, Double(Int(elapsed.rounded(.down)) + state.remainingSeconds) - elapsed)
+        let duration: Int
+        switch state.phase {
+        case .work: duration = workout.workSeconds
+        case .rest: duration = workout.restSeconds
+        case .recovery: duration = workout.recoverySeconds
+        case .finished: duration = 0
+        }
+        let end = Date(timeIntervalSince1970: wall + left)
+        return content(workout, key, interval: end.addingTimeInterval(-TimeInterval(duration))...end, paused: nil)
     }
 
     /// Coordinator-owned tick just behind the next display/phase boundary;

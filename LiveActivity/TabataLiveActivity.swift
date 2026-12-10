@@ -91,7 +91,7 @@ private struct Look {
         case .work: return "Training"
         case .rest: return "Pause"
         case .recovery: return "Erholung"
-        case .finished: return "Fertig"
+        case .finished: return "Geschafft"
         }
     }
 

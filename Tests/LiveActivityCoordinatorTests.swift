@@ -194,6 +194,53 @@ final class LiveActivityCoordinatorTests: XCTestCase {
         XCTAssertEqual(activity.calls, [.endStale])
     }
 
+    // MARK: With a workout keeper
+
+    private func makeWithKeeper(_ keeper: LiveKeeper) -> SessionCoordinator {
+        SessionCoordinator(persistence: SessionPersistence(url: file), now: { [unowned self] in now },
+                           wallNow: { [unowned self] in wall + now }, workoutKeeper: keeper, ticker: ticker,
+                           deferMessage: { _ in }, liveActivity: activity)
+    }
+
+    func testNoActivityWithoutWorkoutSession() throws {
+        for reason in [WorkoutUnavailableReason.denied, .unsupported, .failed] {
+            activity = FakeLiveActivity()
+            let keeper = LiveKeeper(); keeper.prepareResult = reason
+            let c = makeWithKeeper(keeper)
+            try c.startCountdown(workout: workout())
+            while c.currentSession == nil { try fire() }
+            try c.pause(); try c.resume()
+            try c.stop()
+            XCTAssertEqual(activity.calls, [.endStale], "\(reason): would freeze when locked")
+        }
+    }
+
+    func testActivityWithWorkoutSessionAndEndedWhenSessionFails() throws {
+        let keeper = LiveKeeper()
+        let c = makeWithKeeper(keeper)
+        try c.startCountdown(workout: workout())
+        XCTAssertEqual(activity.calls, [.endStale, .start])
+        while c.currentSession == nil { try fire() }
+        XCTAssertEqual(activity.calls, [.endStale, .start, .update])
+        keeper.report?(.failed)
+        c.refresh()
+        XCTAssertEqual(activity.calls, [.endStale, .start, .update, .end])
+        XCTAssertNil(activity.ended.last?.final)
+    }
+
+    func testRestartShortlyAfterFinishDismissesDoneActivityFirst() throws {
+        let c = make()
+        try c.startCountdown(workout: workout())
+        while c.phaseState?.phase != .finished { try fire() }
+        try c.stop()
+        try c.startCountdown(workout: workout())
+        XCTAssertEqual(Array(activity.calls.suffix(3)), [.end, .dismissFinished, .start])
+        // Only once: a later restart has nothing left to dismiss.
+        c.cancelCountdown()
+        try c.startCountdown(workout: workout())
+        XCTAssertEqual(Array(activity.calls.suffix(3)), [.start, .end, .start])
+    }
+
     func testWithoutAdapterNothingBreaks() throws {
         let c = SessionCoordinator(persistence: SessionPersistence(url: file), now: { [unowned self] in now })
         try c.startCountdown(workout: workout())
@@ -204,11 +251,12 @@ final class LiveActivityCoordinatorTests: XCTestCase {
 
 @MainActor
 private final class FakeLiveActivity: LiveActivityPresenting {
-    enum Call: Equatable { case endStale, start, update, end }
+    enum Call: Equatable { case endStale, start, update, end, dismissFinished }
     var calls: [Call] = []
     var last: LiveActivityContent?
     var ended: [(final: LiveActivityContent?, dismissAfter: TimeInterval)] = []
     func endStale() { calls.append(.endStale) }
+    func dismissFinished() { calls.append(.dismissFinished) }
     func start(_ content: LiveActivityContent) { calls.append(.start); last = content }
     func update(_ content: LiveActivityContent) { calls.append(.update); last = content }
     func end(_ final: LiveActivityContent?, dismissAfter: TimeInterval) {
@@ -230,4 +278,15 @@ private final class LiveTicker: CoordinatorTicking {
         pending = nil; self.action = nil
         action?()
     }
+}
+
+@MainActor
+private final class LiveKeeper: WorkoutSessionKeeping {
+    var prepareResult: WorkoutUnavailableReason?
+    var report: ((WorkoutUnavailableReason) -> Void)?
+    func prepare(completion: @escaping @MainActor (WorkoutUnavailableReason?) -> Void) { completion(prepareResult) }
+    func start(onUnavailable: @escaping @MainActor (WorkoutUnavailableReason) -> Void) { report = onUnavailable }
+    func pause() {}
+    func resume() {}
+    func end() {}
 }

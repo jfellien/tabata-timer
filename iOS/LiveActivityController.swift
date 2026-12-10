@@ -8,12 +8,17 @@ import TabataCore
 @MainActor
 final class LiveActivityController: LiveActivityPresenting {
     private var activity: Activity<TabataActivityAttributes>?
+    /// Ended with "Geschafft", still visible until its dismissal delay passes.
+    private var finishing: Activity<TabataActivityAttributes>?
     /// ActivityKit calls are async; chaining keeps start → update → end in order.
     private var queue: Task<Void, Never>?
 
     /// Grace after the expected phase end before the system marks the content
     /// as outdated (e.g. the app was terminated in the background).
     static let staleGrace: TimeInterval = 30
+    /// Paused content has no end; after this long it counts as outdated
+    /// (e.g. the app was terminated while paused).
+    static let pausedStaleAfter: TimeInterval = 600
 
     func endStale() {
         let leftovers = Activity<TabataActivityAttributes>.activities
@@ -21,6 +26,12 @@ final class LiveActivityController: LiveActivityPresenting {
         enqueue {
             for leftover in leftovers { await leftover.end(nil, dismissalPolicy: .immediate) }
         }
+    }
+
+    func dismissFinished() {
+        guard let finishing else { return }
+        self.finishing = nil
+        enqueue { await finishing.end(nil, dismissalPolicy: .immediate) }
     }
 
     func start(_ content: LiveActivityContent) {
@@ -40,6 +51,7 @@ final class LiveActivityController: LiveActivityPresenting {
     func end(_ final: LiveActivityContent?, dismissAfter: TimeInterval) {
         guard let activity else { return }
         self.activity = nil
+        finishing = dismissAfter > 0 ? activity : nil
         let last = final.map(Self.activityContent)
         let policy: ActivityUIDismissalPolicy = dismissAfter > 0 ? .after(Date().addingTimeInterval(dismissAfter)) : .immediate
         enqueue { await activity.end(last, dismissalPolicy: policy) }
@@ -63,6 +75,10 @@ final class LiveActivityController: LiveActivityPresenting {
             phase: phase, round: content.round, cycle: content.cycle,
             start: content.interval?.lowerBound, end: content.interval?.upperBound,
             pausedSeconds: content.pausedSeconds)
-        return ActivityContent(state: state, staleDate: content.interval.map { $0.upperBound.addingTimeInterval(staleGrace) })
+        let stale: Date?
+        if let interval = content.interval { stale = interval.upperBound.addingTimeInterval(staleGrace) }
+        else if content.pausedSeconds != nil { stale = Date().addingTimeInterval(pausedStaleAfter) }
+        else { stale = nil }
+        return ActivityContent(state: state, staleDate: stale)
     }
 }

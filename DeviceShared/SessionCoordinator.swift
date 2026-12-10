@@ -24,7 +24,6 @@ protocol ScreenAwakeControlling: AnyObject {
 /// Keeps the app running in the background (e.g. a HealthKit workout session)
 /// while a workout is active. Failures and denials are reported once per
 /// start via `onUnavailable`; they never block the timer.
-@MainActor
 enum WorkoutUnavailableReason: Equatable { case denied, unsupported, failed }
 
 @MainActor
@@ -66,6 +65,8 @@ struct LiveActivityContent: Equatable {
 protocol LiveActivityPresenting: AnyObject {
     /// Ends activities left over from an earlier app run.
     func endStale()
+    /// Removes a "Geschafft" activity still showing after the previous workout.
+    func dismissFinished()
     func start(_ content: LiveActivityContent)
     func update(_ content: LiveActivityContent)
     /// `final` nil: remove immediately; otherwise show it, then remove after `dismissAfter`.
@@ -378,26 +379,36 @@ final class SessionCoordinator: ObservableObject {
     }
     private enum LiveActivityState: Equatable { case none, shown(LiveActivityKey), done }
     private var liveActivityState: LiveActivityState = .none
+    /// The last activity may still show "Geschafft" for a moment.
+    private var finishedActivityShowing = false
 
     /// Countdown → start; phase/round/cycle/pause changes → update; finished →
     /// "Geschafft", removed after a moment; stop, cancel, start failure or a
     /// recovery question → removed at once.
     private func updateLiveActivity() {
         guard let liveActivity else { return }
-        guard let (key, content) = liveActivityContent() else {
+        // Without a running workout session the app stops when locked and the
+        // activity would freeze at 0:00: show none (or end it after a failure).
+        let backgroundKept = workoutKeeper == nil || keeperState == .running || keeperState == .paused
+        guard backgroundKept, let (key, content) = liveActivityContent() else {
             if case .shown = liveActivityState { liveActivity.end(nil, dismissAfter: 0) }
             liveActivityState = .none
             return
         }
         if key.stage == .phase(.finished) {
-            if case .shown = liveActivityState { liveActivity.end(content, dismissAfter: Self.liveActivityDoneDelay) }
+            if case .shown = liveActivityState {
+                liveActivity.end(content, dismissAfter: Self.liveActivityDoneDelay)
+                finishedActivityShowing = true
+            }
             liveActivityState = .done
             return
         }
         switch liveActivityState {
         case .shown(key): return
         case .shown: liveActivity.update(content)
-        case .none, .done: liveActivity.start(content)
+        case .none, .done:
+            if finishedActivityShowing { finishedActivityShowing = false; liveActivity.dismissFinished() }
+            liveActivity.start(content)
         }
         liveActivityState = .shown(key)
     }
@@ -491,6 +502,7 @@ final class SessionCoordinator: ObservableObject {
     private func workoutSessionUnavailable(_ reason: WorkoutUnavailableReason) {
         guard keeperState == .running || keeperState == .paused else { return }
         keeperState = .failed
+        updateLiveActivity()
         showBackgroundHint(for: reason)
     }
 

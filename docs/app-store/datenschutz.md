@@ -4,8 +4,9 @@ Stand: Dezember 2026
 
 ## Verantwortlicher
 
-Janek Fellien
-Berliner Str. 101
+Janek Fellien<br>
+Berliner Str. 101<br>
+13189 Berlin<br>
 E-Mail: janek.fellien+tabata-timer@gmail.com
 
 ## Grundsatz

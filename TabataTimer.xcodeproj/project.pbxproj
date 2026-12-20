@@ -15,11 +15,9 @@
 		000000000000000000000107 /* TabataCore in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000000000602 /* TabataCore */; };
 		000000000000000000000108 /* TabataCore in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000000000603 /* TabataCore */; };
 		000000000000000000000109 /* TabataTimer Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 000000000000000000000206 /* TabataTimer Watch App.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		0000000000000000000001E7 /* Tests/CountdownCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000002E7 /* Tests/CountdownCoordinatorTests.swift */; };
 		00000000000000000000010A /* Tests/SessionCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000020A /* Tests/SessionCoordinatorTests.swift */; };
 		00000000000000000000010B /* iOS/WorkoutListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000020B /* iOS/WorkoutListView.swift */; };
 		00000000000000000000010C /* iOS/WorkoutEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000020C /* iOS/WorkoutEditorView.swift */; };
-		0000000000000000000001F0 /* iOS/Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000002F0 /* iOS/Theme.swift */; };
 		00000000000000000000010D /* iOS/TimerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000020D /* iOS/TimerView.swift */; };
 		00000000000000000000010E /* Watch/WatchStatusReceiver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000020E /* Watch/WatchStatusReceiver.swift */; };
 		00000000000000000000010F /* Watch/WatchStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000020F /* Watch/WatchStatusView.swift */; };
@@ -31,16 +29,19 @@
 		000000000000000000000116 /* Tests/LiveWatchCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000216 /* Tests/LiveWatchCoordinatorTests.swift */; };
 		000000000000000000000117 /* DeviceShared/WatchConnectivityBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000217 /* DeviceShared/WatchConnectivityBridge.swift */; };
 		000000000000000000000118 /* iOS/PhoneSignalPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000218 /* iOS/PhoneSignalPlayer.swift */; };
-		AA0000000000000000000E01 /* iOS/WorkoutToneEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000E02 /* iOS/WorkoutToneEngine.swift */; };
+		000000000000000000000119 /* DeviceShared/WatchConnectivityBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000217 /* DeviceShared/WatchConnectivityBridge.swift */; };
+		00000000000000000000011A /* iOS/DurationInput.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000021A /* iOS/DurationInput.swift */; };
+		00000000000000000000011B /* Tests/DurationInputTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000021B /* Tests/DurationInputTests.swift */; };
+		00000000000000000000011C /* iOS/Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000021C /* iOS/Assets.xcassets */; };
+		CC0000000000000000000001 /* iOS/PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000003 /* iOS/PrivacyInfo.xcprivacy */; };
+		CC0000000000000000000002 /* iOS/PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000003 /* iOS/PrivacyInfo.xcprivacy */; };
+		00000000000000000000011D /* iOS/Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000021C /* iOS/Assets.xcassets */; };
+		00000000000000000000011E /* iOS/LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000021E /* iOS/LaunchScreen.storyboard */; };
+		0000000000000000000001E7 /* Tests/CountdownCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000002E7 /* Tests/CountdownCoordinatorTests.swift */; };
+		0000000000000000000001F0 /* iOS/Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000002F0 /* iOS/Theme.swift */; };
 		000000000000000000000901 /* iOS/WorkoutSessionKeeper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000911 /* iOS/WorkoutSessionKeeper.swift */; };
 		000000000000000000000902 /* Tests/BackgroundSessionCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000912 /* Tests/BackgroundSessionCoordinatorTests.swift */; };
 		000000000000000000000A01 /* Tests/LiveActivityCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000A11 /* Tests/LiveActivityCoordinatorTests.swift */; };
-		000000000000000000000119 /* DeviceShared/WatchConnectivityBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000217 /* DeviceShared/WatchConnectivityBridge.swift */; };
-		00000000000000000000011B /* Tests/DurationInputTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000021B /* Tests/DurationInputTests.swift */; };
-		00000000000000000000011A /* iOS/DurationInput.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000021A /* iOS/DurationInput.swift */; };
-		00000000000000000000011C /* iOS/Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000021C /* iOS/Assets.xcassets */; };
-		00000000000000000000011D /* iOS/Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000021C /* iOS/Assets.xcassets */; };
-		00000000000000000000011E /* iOS/LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000021E /* iOS/LaunchScreen.storyboard */; };
 		000000000000000000000B01 /* LiveActivity/TabataActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000B11 /* LiveActivity/TabataActivityAttributes.swift */; };
 		000000000000000000000B02 /* LiveActivity/TabataActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000B11 /* LiveActivity/TabataActivityAttributes.swift */; };
 		000000000000000000000B03 /* LiveActivity/TabataLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000B12 /* LiveActivity/TabataLiveActivity.swift */; };
@@ -48,6 +49,7 @@
 		000000000000000000000B06 /* iOS/Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000002F0 /* iOS/Theme.swift */; };
 		000000000000000000000B07 /* TabataTimerLiveActivity.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 000000000000000000000B05 /* TabataTimerLiveActivity.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		000000000000000000000B08 /* TabataCore in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000000000605 /* TabataCore */; };
+		AA0000000000000000000E01 /* iOS/WorkoutToneEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000E02 /* iOS/WorkoutToneEngine.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -129,11 +131,9 @@
 		000000000000000000000206 /* TabataTimer Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "TabataTimer Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		000000000000000000000207 /* TabataTimerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TabataTimerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		000000000000000000000208 /* TabataTimer Watch AppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "TabataTimer Watch AppTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
-		0000000000000000000002E7 /* Tests/CountdownCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/CountdownCoordinatorTests.swift; sourceTree = "<group>"; };
 		00000000000000000000020A /* Tests/SessionCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/SessionCoordinatorTests.swift; sourceTree = "<group>"; };
 		00000000000000000000020B /* iOS/WorkoutListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOS/WorkoutListView.swift; sourceTree = "<group>"; };
 		00000000000000000000020C /* iOS/WorkoutEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOS/WorkoutEditorView.swift; sourceTree = "<group>"; };
-		0000000000000000000002F0 /* iOS/Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOS/Theme.swift; sourceTree = "<group>"; };
 		00000000000000000000020D /* iOS/TimerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOS/TimerView.swift; sourceTree = "<group>"; };
 		00000000000000000000020E /* Watch/WatchStatusReceiver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Watch/WatchStatusReceiver.swift; sourceTree = "<group>"; };
 		00000000000000000000020F /* Watch/WatchStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Watch/WatchStatusView.swift; sourceTree = "<group>"; };
@@ -146,21 +146,24 @@
 		000000000000000000000216 /* Tests/LiveWatchCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/LiveWatchCoordinatorTests.swift; sourceTree = "<group>"; };
 		000000000000000000000217 /* DeviceShared/WatchConnectivityBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceShared/WatchConnectivityBridge.swift; sourceTree = "<group>"; };
 		000000000000000000000218 /* iOS/PhoneSignalPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOS/PhoneSignalPlayer.swift; sourceTree = "<group>"; };
-		AA0000000000000000000E02 /* iOS/WorkoutToneEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOS/WorkoutToneEngine.swift; sourceTree = "<group>"; };
-		000000000000000000000911 /* iOS/WorkoutSessionKeeper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOS/WorkoutSessionKeeper.swift; sourceTree = "<group>"; };
-		000000000000000000000912 /* Tests/BackgroundSessionCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/BackgroundSessionCoordinatorTests.swift; sourceTree = "<group>"; };
-		000000000000000000000A11 /* Tests/LiveActivityCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/LiveActivityCoordinatorTests.swift; sourceTree = "<group>"; };
-		000000000000000000000913 /* iOS/TabataTimer.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = iOS/TabataTimer.entitlements; sourceTree = "<group>"; };
-		000000000000000000000914 /* iOS/Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = iOS/Info.plist; sourceTree = "<group>"; };
-		00000000000000000000021B /* Tests/DurationInputTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/DurationInputTests.swift; sourceTree = "<group>"; };
 		00000000000000000000021A /* iOS/DurationInput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOS/DurationInput.swift; sourceTree = "<group>"; };
+		00000000000000000000021B /* Tests/DurationInputTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/DurationInputTests.swift; sourceTree = "<group>"; };
+		CC0000000000000000000003 /* iOS/PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = iOS/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		00000000000000000000021C /* iOS/Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = iOS/Assets.xcassets; sourceTree = "<group>"; };
 		00000000000000000000021E /* iOS/LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = iOS/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		0000000000000000000002E7 /* Tests/CountdownCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/CountdownCoordinatorTests.swift; sourceTree = "<group>"; };
+		0000000000000000000002F0 /* iOS/Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOS/Theme.swift; sourceTree = "<group>"; };
+		000000000000000000000911 /* iOS/WorkoutSessionKeeper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOS/WorkoutSessionKeeper.swift; sourceTree = "<group>"; };
+		000000000000000000000912 /* Tests/BackgroundSessionCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/BackgroundSessionCoordinatorTests.swift; sourceTree = "<group>"; };
+		000000000000000000000913 /* iOS/TabataTimer.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = iOS/TabataTimer.entitlements; sourceTree = "<group>"; };
+		000000000000000000000914 /* iOS/Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = iOS/Info.plist; sourceTree = "<group>"; };
+		000000000000000000000A11 /* Tests/LiveActivityCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/LiveActivityCoordinatorTests.swift; sourceTree = "<group>"; };
 		000000000000000000000B05 /* TabataTimerLiveActivity.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TabataTimerLiveActivity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		000000000000000000000B11 /* LiveActivity/TabataActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivity/TabataActivityAttributes.swift; sourceTree = "<group>"; };
 		000000000000000000000B12 /* LiveActivity/TabataLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivity/TabataLiveActivity.swift; sourceTree = "<group>"; };
 		000000000000000000000B13 /* LiveActivity/Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = LiveActivity/Info.plist; sourceTree = "<group>"; };
 		000000000000000000000B14 /* iOS/LiveActivityController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOS/LiveActivityController.swift; sourceTree = "<group>"; };
+		AA0000000000000000000E02 /* iOS/WorkoutToneEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOS/WorkoutToneEngine.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -251,6 +254,7 @@
 				000000000000000000000A11 /* Tests/LiveActivityCoordinatorTests.swift */,
 				000000000000000000000913 /* iOS/TabataTimer.entitlements */,
 				000000000000000000000914 /* iOS/Info.plist */,
+				CC0000000000000000000003 /* iOS/PrivacyInfo.xcprivacy */,
 				000000000000000000000216 /* Tests/LiveWatchCoordinatorTests.swift */,
 				00000000000000000000021B /* Tests/DurationInputTests.swift */,
 				000000000000000000000B14 /* iOS/LiveActivityController.swift */,
@@ -453,10 +457,10 @@
 			};
 			buildConfigurationList = 000000000000000000000710 /* Build configuration list for PBXProject "TabataTimer" */;
 			compatibilityVersion = "Xcode 14.0";
-			developmentRegion = en;
+			developmentRegion = de;
 			hasScannedForEncodings = 0;
 			knownRegions = (
-				en,
+				de,
 				Base,
 			);
 			mainGroup = 000000000000000000000002;
@@ -485,6 +489,7 @@
 			files = (
 				00000000000000000000011C /* iOS/Assets.xcassets in Resources */,
 				00000000000000000000011E /* iOS/LaunchScreen.storyboard in Resources */,
+				CC0000000000000000000001 /* iOS/PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -493,6 +498,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				00000000000000000000011D /* iOS/Assets.xcassets in Resources */,
+				CC0000000000000000000002 /* iOS/PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -641,19 +647,22 @@
 		000000000000000000000723 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = iOS/TabataTimer.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = DJQ4X92P84;
 				ENABLE_TESTABILITY = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				INFOPLIST_FILE = iOS/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Tabata Timer";
-				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.sports";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Tabata Timer liest keine Gesundheitsdaten. Die Freigabe wird nur für die Trainings-Session benötigt.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Tabata Timer startet beim Training eine Workout-Session, damit der Timer auch bei gesperrtem iPhone weiterläuft. Es wird nichts in Health gespeichert.";
-				INFOPLIST_FILE = iOS/Info.plist;
-				CODE_SIGN_ENTITLEMENTS = iOS/TabataTimer.entitlements;
-				PRODUCT_BUNDLE_IDENTIFIER = com.devcrowd.TabataTimer;
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.JanekFellien.TabataTimer;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -664,18 +673,21 @@
 		000000000000000000000724 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = iOS/TabataTimer.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = DJQ4X92P84;
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				INFOPLIST_FILE = iOS/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Tabata Timer";
-				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.sports";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Tabata Timer liest keine Gesundheitsdaten. Die Freigabe wird nur für die Trainings-Session benötigt.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Tabata Timer startet beim Training eine Workout-Session, damit der Timer auch bei gesperrtem iPhone weiterläuft. Es wird nichts in Health gespeichert.";
-				INFOPLIST_FILE = iOS/Info.plist;
-				CODE_SIGN_ENTITLEMENTS = iOS/TabataTimer.entitlements;
-				PRODUCT_BUNDLE_IDENTIFIER = com.devcrowd.TabataTimer;
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.JanekFellien.TabataTimer;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -686,15 +698,15 @@
 		000000000000000000000725 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = DJQ4X92P84;
 				ENABLE_TESTABILITY = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_WKApplication = YES;
-				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.devcrowd.TabataTimer;
 				INFOPLIST_KEY_CFBundleDisplayName = "Tabata Timer";
-				PRODUCT_BUNDLE_IDENTIFIER = com.devcrowd.TabataTimer.watchkitapp;
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_KEY_WKApplication = YES;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.JanekFellien.TabataTimer;
+				PRODUCT_BUNDLE_IDENTIFIER = com.JanekFellien.TabataTimer.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
 				SKIP_INSTALL = YES;
@@ -707,14 +719,14 @@
 		000000000000000000000726 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = DJQ4X92P84;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_WKApplication = YES;
-				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.devcrowd.TabataTimer;
 				INFOPLIST_KEY_CFBundleDisplayName = "Tabata Timer";
-				PRODUCT_BUNDLE_IDENTIFIER = com.devcrowd.TabataTimer.watchkitapp;
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_KEY_WKApplication = YES;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.JanekFellien.TabataTimer;
+				PRODUCT_BUNDLE_IDENTIFIER = com.JanekFellien.TabataTimer.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
 				SKIP_INSTALL = YES;
@@ -864,7 +876,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.devcrowd.TabataTimer.LiveActivity;
+				PRODUCT_BUNDLE_IDENTIFIER = com.JanekFellien.TabataTimer.LiveActivity;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -888,7 +900,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.devcrowd.TabataTimer.LiveActivity;
+				PRODUCT_BUNDLE_IDENTIFIER = com.JanekFellien.TabataTimer.LiveActivity;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;

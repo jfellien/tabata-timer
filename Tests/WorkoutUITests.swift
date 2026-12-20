@@ -130,7 +130,7 @@ final class WorkoutUITests: XCTestCase {
         app.buttons["save-workout"].tap()
         XCTAssertTrue(app.buttons["edit-Kraft plus"].waitForExistence(timeout: 5))
         app.buttons["edit-Cardio"].swipeLeft()
-        app.buttons["Delete"].tap()
+        app.buttons["Löschen"].tap()
         XCTAssertFalse(app.buttons["edit-Cardio"].exists)
         app.buttons["start-Kraft plus"].tap()
         // Echte Uhr: der 3-Sekunden-Countdown läuft von selbst ab.
